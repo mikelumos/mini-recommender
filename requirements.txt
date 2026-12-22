@@ -1,0 +1,3 @@
+numpy>=1.26
+pandas>=2.1
+# 本机没有 sklearn / pytest：模型手写 NumPy 实现，测试用标准库 unittest

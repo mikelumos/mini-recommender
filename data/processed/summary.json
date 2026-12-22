@@ -1,0 +1,66 @@
+{
+  "seed": 20261221,
+  "synthetic": true,
+  "note": "合成数据：指标只说明流水线行为，不代表真实平台效果",
+  "cleaning_report": {
+    "raw": {
+      "rows": 30000,
+      "clicks": 5542,
+      "ctr": 0.1847
+    },
+    "after_drop_invalid": {
+      "rows": 29700,
+      "clicks": 5396,
+      "ctr": 0.1817
+    },
+    "after_drop_bot": {
+      "rows": 28900,
+      "clicks": 4719,
+      "ctr": 0.1633
+    },
+    "after_dedup": {
+      "rows": 28000,
+      "clicks": 3819,
+      "ctr": 0.1364
+    }
+  },
+  "quality_checks": {
+    "event_id_unique": true,
+    "no_invalid_user": true,
+    "no_invalid_item": true,
+    "position_in_1_10": true,
+    "no_bot_rows": true,
+    "clicked_is_binary": true,
+    "no_nulls": true,
+    "all_passed": true
+  },
+  "splits": {
+    "train": {
+      "rows": 20000,
+      "clicks": 2688,
+      "ctr": 0.1344,
+      "day_min": 0,
+      "day_max": 9,
+      "users": 300,
+      "items": 200
+    },
+    "val": {
+      "rows": 4000,
+      "clicks": 553,
+      "ctr": 0.1383,
+      "day_min": 10,
+      "day_max": 11,
+      "users": 300,
+      "items": 200
+    },
+    "test": {
+      "rows": 4000,
+      "clicks": 578,
+      "ctr": 0.1445,
+      "day_min": 12,
+      "day_max": 13,
+      "users": 300,
+      "items": 200
+    }
+  }
+}

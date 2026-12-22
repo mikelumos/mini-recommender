@@ -1,0 +1,54 @@
+{
+  "synthetic": true,
+  "note": "合成数据：指标只说明方法在这类结构下的行为，不代表真实平台效果",
+  "protocol": {
+    "train": "days 0-9 clicks only",
+    "eval": "val days 10-11 new clicks (excluding train-clicked), macro-averaged over users with >=1 new click",
+    "test": "days 12-13 untouched in this slice",
+    "candidates_exclude": "items the user clicked in train"
+  },
+  "counts": {
+    "train_click_pairs": 2340,
+    "cold_users": 1,
+    "items_never_clicked_in_train": 13,
+    "val_eval_users": 214,
+    "val_relevant_total": 413
+  },
+  "hyperparams": {
+    "itemcf_shrink": 40.0,
+    "als_dim": 16,
+    "als_alpha": 5.0,
+    "als_reg": 50.0,
+    "als_iters": 15,
+    "route_topk": 50,
+    "selected_on": "val Recall@50, small grid in scripts/run_recall.py"
+  },
+  "routes": {
+    "popularity": {
+      "recall@10": 0.3111,
+      "recall@20": 0.4521,
+      "recall@50": 0.6787,
+      "coverage@50": 0.32
+    },
+    "itemcf": {
+      "recall@10": 0.3084,
+      "recall@20": 0.4565,
+      "recall@50": 0.6745,
+      "coverage@50": 0.655
+    },
+    "mf": {
+      "recall@10": 0.2995,
+      "recall@20": 0.4513,
+      "recall@50": 0.6701,
+      "coverage@50": 0.325
+    }
+  },
+  "candidate_pool": {
+    "rows": 17130,
+    "avg_per_user": 57.1,
+    "min_per_user": 50,
+    "max_per_user": 72,
+    "pool_recall_on_val": 0.7107,
+    "coverage": 0.655
+  }
+}

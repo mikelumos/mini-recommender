@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+# data/processed 由 scripts/run_pipeline.py 以固定 seed 可复现生成；
+# 保留 summary.json 作为验收记录，大 CSV 不进仓库
+data/processed/*.csv
