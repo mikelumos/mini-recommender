@@ -14,8 +14,8 @@
 |---|---|
 | 1. 项目骨架与数据流水线 | ✅ 2026-12-21 |
 | 2. 召回（协同过滤 / 矩阵分解） | ✅ 2026-12-22 |
-| 3. 排序模型 | ⏳ 下一步 |
-| 4. 离线评估（指标口径写清） | |
+| 3. 排序模型 | ✅ 2026-12-23 |
+| 4. 离线评估（指标口径写清） | ⏳ 下一步 |
 | 5. 在线服务接口 | |
 | 6. 冷启动兜底 | |
 | 7. 数据回流与再训练 | |
@@ -88,13 +88,39 @@ candidate pool: rows=17130 avg/user=57.1 pool_recall(val)=0.7107 coverage=0.6550
 `data/processed/recall_candidates.csv`，排序切片直接吃。细节与口径见
 [docs/recall.md](docs/recall.md)。17 个单元测试全过，同 seed 重跑 md5 不变。
 
+## 切片 3：排序模型（已完成）
+
+pointwise 逻辑回归（手写 NumPy 梯度下降）给召回候选池打分。
+防泄漏口径：训练样本用 train 期天 7–9 曝光、特征只用天 0–6 历史；
+给 val 池子打分时特征换全 train 期（定义不变、窗口更新）；
+val 选型，test 不碰。
+
+```bash
+PYTHONPATH=src python3 scripts/run_ranking.py
+```
+
+真实运行输出（2026-12-23，合成数据，同一候选池同一相关集）：
+
+```
+popularity       Recall@10=0.3111 NDCG@10=0.1977 Recall@20=0.4521 NDCG@20=0.2398
+rrf_fusion       Recall@10=0.3065 NDCG@10=0.2006 Recall@20=0.4622 NDCG@20=0.2467
+logreg_ranking   Recall@10=0.3209 NDCG@10=0.2014 Recall@20=0.4474 NDCG@20=0.2401
+```
+
+读法：val 消融选出的模型（热门度 + 物品 CTR + 三路倒数名次，去掉类目
+特征）@10 刚过热门/RRF、@20 仍输 RRF，优势在噪声量级，不粉饰。
+更重要的一课：全特征模型 val 曝光 AUC 0.7423 更高，池内 NDCG@10
+却只有 0.1869 输给热门——**AUC 高 ≠ 池内排序好**，类目特征在
+曝光分布上学到的权重搬到候选池里反而帮倒忙。细节见
+[docs/ranking.md](docs/ranking.md)。25 个单元测试全过，重跑 md5 不变。
+
 ## 目录
 
 ```
-src/mini_recommender/   核心代码（config.py 配置，data.py 数据流水线，recall.py 召回层）
+src/mini_recommender/   核心代码（config 配置，data 数据流水线，recall 召回，ranking 排序）
 scripts/                可直接运行的入口脚本
 tests/                  标准库 unittest（本机无 pytest）
-data/processed/         产出（train/val/test/users/items、recall_candidates.csv + 各 summary.json）
+data/processed/         产出（train/val/test、recall/ranked_candidates.csv + 各 summary.json）
 docs/                   数据说明等文档
 ```
 
