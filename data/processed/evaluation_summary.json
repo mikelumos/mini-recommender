@@ -1,0 +1,120 @@
+{
+  "synthetic": true,
+  "note": "合成数据：指标只说明方法在这类结构下的行为，不代表真实平台效果",
+  "protocol": {
+    "system_frozen_at": "end of train period (days 0-9): candidate pool, feature stats, recall scores and ranking weights use train only",
+    "ranking_selection": "variant/L2 selected on val in slice 3, read from ranking_summary.json, not re-selected here",
+    "val_role": "reconciliation only: recomputed val metrics must match slice-3 record",
+    "test_role": "days 12-13 read only after all scoring; no tuning/selection/threshold change on test",
+    "relevant_set": "test-period clicks on items not clicked in train (binary relevance)",
+    "macro_average": "per-user metric averaged over users with >=1 relevant item; other users counted separately, not scored as 0",
+    "coverage": "distinct items in top-K over all served users (incl. cold) / n_items",
+    "bootstrap": "paired user-level bootstrap, 10000 resamples, seed=20261224; captures user sampling noise only, not data-generation seed variation"
+  },
+  "pre_registration": {
+    "registered": "2026-12-24 08:40 Asia/Shanghai, before opening test",
+    "primary_metric": "NDCG@10 macro-averaged on test",
+    "rule": "logreg stays default only if strictly above both popularity and rrf_fusion; otherwise default falls back to rrf_fusion; secondary metrics do not overturn"
+  },
+  "counts": {
+    "test_rows": 4000,
+    "test_clicks": 578,
+    "test_ctr": 0.1445,
+    "users_total": 300,
+    "users_with_test_click": 247,
+    "eval_users": 219,
+    "users_click_only_train_seen": 28,
+    "users_no_test_click": 53,
+    "relevant_total": 417,
+    "relevant_per_eval_user": 1.90411,
+    "pool_rows": 17130,
+    "pool_recall_ceiling_test": 0.701446
+  },
+  "val_reference_ndcg@10": {
+    "popularity": 0.1977,
+    "rrf_fusion": 0.2006,
+    "logreg_ranking": 0.2014
+  },
+  "test_metrics": {
+    "popularity": {
+      "recall@10": 0.265068,
+      "ndcg@10": 0.196891,
+      "recall@20": 0.447108,
+      "ndcg@20": 0.249186,
+      "micro_recall@10": 0.263789,
+      "coverage@10": 0.085,
+      "coverage@20": 0.155,
+      "ndcg@10_ci95": [
+        0.16122,
+        0.234029
+      ]
+    },
+    "rrf_fusion": {
+      "recall@10": 0.262405,
+      "ndcg@10": 0.192104,
+      "recall@20": 0.42618,
+      "ndcg@20": 0.239929,
+      "micro_recall@10": 0.258993,
+      "coverage@10": 0.115,
+      "coverage@20": 0.19,
+      "ndcg@10_ci95": [
+        0.157241,
+        0.228004
+      ]
+    },
+    "logreg_ranking": {
+      "recall@10": 0.268874,
+      "ndcg@10": 0.198544,
+      "recall@20": 0.44863,
+      "ndcg@20": 0.250094,
+      "micro_recall@10": 0.268585,
+      "coverage@10": 0.085,
+      "coverage@20": 0.155,
+      "ndcg@10_ci95": [
+        0.163117,
+        0.23548
+      ]
+    }
+  },
+  "paired_bootstrap_ndcg@10": {
+    "logreg_ranking_minus_popularity": {
+      "diff": 0.001653,
+      "ci95_low": -0.000137,
+      "ci95_high": 0.004037,
+      "prob_diff_positive": 0.9581
+    },
+    "logreg_ranking_minus_rrf_fusion": {
+      "diff": 0.00644,
+      "ci95_low": -0.000955,
+      "ci95_high": 0.014368,
+      "prob_diff_positive": 0.9558
+    },
+    "rrf_fusion_minus_popularity": {
+      "diff": -0.004787,
+      "ci95_low": -0.01228,
+      "ci95_high": 0.002264,
+      "prob_diff_positive": 0.0962
+    }
+  },
+  "pointwise_test_impressions": {
+    "popularity_auc": 0.712361,
+    "rrf_fusion_auc": 0.713683,
+    "logreg_ranking_auc": 0.714326,
+    "logreg_ranking_logloss": 0.370484,
+    "test_ctr": 0.1445
+  },
+  "decision": {
+    "primary_ndcg@10": {
+      "popularity": 0.196891,
+      "rrf_fusion": 0.192104,
+      "logreg_ranking": 0.198544
+    },
+    "default_ranking": "logreg_ranking"
+  },
+  "limitations": [
+    "frozen system is 2 days stale on test (val not folded into training); retraining on train+val would need a new holdout",
+    "single synthetic dataset / single generation seed; bootstrap CI does not cover seed-to-seed variation",
+    "exposure and position bias in the generating process are not corrected; offline gains may partly echo the old policy",
+    "binary relevance from clicks only; no dwell/purchase signal"
+  ]
+}

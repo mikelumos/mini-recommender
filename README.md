@@ -15,8 +15,8 @@
 | 1. 项目骨架与数据流水线 | ✅ 2026-12-21 |
 | 2. 召回（协同过滤 / 矩阵分解） | ✅ 2026-12-22 |
 | 3. 排序模型 | ✅ 2026-12-23 |
-| 4. 离线评估（指标口径写清） | ⏳ 下一步 |
-| 5. 在线服务接口 | |
+| 4. 离线评估（指标口径写清） | ✅ 2026-12-24 |
+| 5. 在线服务接口 | ⏳ 下一步 |
 | 6. 冷启动兜底 | |
 | 7. 数据回流与再训练 | |
 | 8. 监控与回滚 | |
@@ -114,10 +114,40 @@ logreg_ranking   Recall@10=0.3209 NDCG@10=0.2014 Recall@20=0.4474 NDCG@20=0.2401
 曝光分布上学到的权重搬到候选池里反而帮倒忙。细节见
 [docs/ranking.md](docs/ranking.md)。25 个单元测试全过，重跑 md5 不变。
 
+## 切片 4：离线评估（已完成）
+
+用一直没碰的 test 期（天 12–13）验收冻结的系统：候选池、特征、
+权重全部只用 train 期，排序变体是切片 3 在 val 上选定的，不重选；
+val 只做对账（重算指标与切片 3 记录逐字一致），test 在打分完成后
+才读入，不调参。验收线在打开 test 前预注册：主指标 NDCG@10
+（宏平均，219 个评估用户）上逻辑回归同时严格高于热门与 RRF，
+才留作默认排序。
+
+```bash
+PYTHONPATH=src python3 scripts/run_evaluation.py
+```
+
+真实运行输出（2026-12-24，合成数据）：
+
+```
+popularity       Recall@10=0.2651 NDCG@10=0.1969 Recall@20=0.4471 coverage@10=0.0850
+rrf_fusion       Recall@10=0.2624 NDCG@10=0.1921 Recall@20=0.4262 coverage@10=0.1150
+logreg_ranking   Recall@10=0.2689 NDCG@10=0.1985 Recall@20=0.4486 coverage@10=0.0850
+paired bootstrap: logreg-popularity diff=+0.0017 95%CI=[-0.0001,+0.0040]
+                  logreg-rrf        diff=+0.0064 95%CI=[-0.0010,+0.0144]
+```
+
+读法：逻辑回归按预注册线留作默认排序，但两条差的 CI 都擦着 0——
+点估计过线、统计上没坐实，不吹。val 上 RRF>热门、test 上翻成
+RRF<热门，是选型偏差的现场演示；逻辑回归 coverage@10 与热门
+同为 0.0850（前 10 名总共只出现 17 种物品），覆盖代价记进
+监控护栏。指标口径、判定与局限见 [docs/evaluation.md](docs/evaluation.md)。
+35 个单元测试全过，重跑 summary md5 不变。
+
 ## 目录
 
 ```
-src/mini_recommender/   核心代码（config 配置，data 数据流水线，recall 召回，ranking 排序）
+src/mini_recommender/   核心代码（config 配置，data 数据流水线，recall 召回，ranking 排序，evaluation 评估）
 scripts/                可直接运行的入口脚本
 tests/                  标准库 unittest（本机无 pytest）
 data/processed/         产出（train/val/test、recall/ranked_candidates.csv + 各 summary.json）
