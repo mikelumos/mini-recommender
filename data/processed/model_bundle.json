@@ -1,0 +1,43 @@
+{
+  "format_version": 1,
+  "model_version": "logreg_no_category_v1",
+  "variant": "no_category",
+  "train_window": "labels train days 7-9, features history days 0-6; scoring features full train days 0-9",
+  "feature_names": [
+    "item_pop_log",
+    "item_ctr_smooth",
+    "rr_popularity",
+    "rr_itemcf",
+    "rr_mf"
+  ],
+  "weights": [
+    0.8426670864463188,
+    -0.15403491859378754,
+    0.07360866343180367,
+    0.010038683624672634,
+    0.02040677958134876
+  ],
+  "bias": -2.0728267495980197,
+  "mean": [
+    2.3322603977861465,
+    0.14345098382044913,
+    0.08749909875078106,
+    0.0799973056413525,
+    0.08663827354568002
+  ],
+  "std": [
+    1.2281464443919654,
+    0.10079998165797575,
+    0.20812022935541835,
+    0.195960115334314,
+    0.20738978511165182
+  ],
+  "extra": {
+    "synthetic": true,
+    "l2": 0.0,
+    "selected_on": "val NDCG@10 (slice 3), test acceptance slice 4",
+    "train_rows": 6000,
+    "train_logloss": 0.3577,
+    "note": "hand-written NumPy logistic regression; no sklearn on this machine"
+  }
+}

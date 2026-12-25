@@ -1,0 +1,14 @@
+{
+  "synthetic": true,
+  "note": "in-process latency on this machine; not a production service measurement",
+  "model_version": "logreg_no_category_v1",
+  "requests": 300,
+  "k": 10,
+  "latency_ms": {
+    "p50": 0.364,
+    "p99": 0.628,
+    "max": 0.922
+  },
+  "fallbacks": 0,
+  "budget_ms": 200.0
+}

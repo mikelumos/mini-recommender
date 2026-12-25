@@ -16,8 +16,8 @@
 | 2. 召回（协同过滤 / 矩阵分解） | ✅ 2026-12-22 |
 | 3. 排序模型 | ✅ 2026-12-23 |
 | 4. 离线评估（指标口径写清） | ✅ 2026-12-24 |
-| 5. 在线服务接口 | ⏳ 下一步 |
-| 6. 冷启动兜底 | |
+| 5. 在线服务接口 | ✅ 2026-12-25 |
+| 6. 冷启动兜底 | ⏳ 下一步 |
 | 7. 数据回流与再训练 | |
 | 8. 监控与回滚 | |
 | 9. README 与复现说明 | |
@@ -144,10 +144,39 @@ RRF<热门，是选型偏差的现场演示；逻辑回归 coverage@10 与热门
 监控护栏。指标口径、判定与局限见 [docs/evaluation.md](docs/evaluation.md)。
 35 个单元测试全过，重跑 summary md5 不变。
 
+## 切片 5：在线服务接口（已完成）
+
+先补模型产物包：切片 3 的 summary 没存标准化 mean/std，服务
+无法只靠产物打分。`export_model_bundle.py` 按记录选型重训一次
+导出完整包（特征名/权重/bias/mean/std/版本），之后服务只加载
+打分——全候选池 17130 行只加载 vs 重训分数差 0。接口响应带
+request_id/model_version/每条 position/score/召回来源；
+未知用户/空池/超时走热门兜底并标明 fallback_reason，不静默
+返回空列表。HTTP 层用标准库 http.server（本机无 Web 框架）。
+
+```bash
+PYTHONPATH=src python3 scripts/export_model_bundle.py
+PYTHONPATH=src python3 scripts/run_serving.py
+PYTHONPATH=src python3 scripts/serve.py   # GET /health, /recommend?user_id=0&k=10
+```
+
+真实运行输出（2026-12-25，合成数据，本机进程内延迟）：
+
+```
+known user 0:      served_by=logreg #1 item=159 score=0.3228
+unknown user 9999: served_by=popularity_fallback fallback_reason=unknown_user
+300 known users: latency p50=0.381ms p99=0.585ms max=0.924ms fallbacks=0
+```
+
+读法：亚毫秒是小候选池+小模型的本机量级，不代表真实服务；
+交付的是契约与降级纪律（产物完整、版本可反查、降级标明、
+字段够切片 7 回流 join）。细节见 [docs/serving.md](docs/serving.md)。
+43 个单元测试全过（含真 HTTP 与只加载打分一致性）。
+
 ## 目录
 
 ```
-src/mini_recommender/   核心代码（config 配置，data 数据流水线，recall 召回，ranking 排序，evaluation 评估）
+src/mini_recommender/   核心代码（config 配置，data 数据流水线，recall 召回，ranking 排序，evaluation 评估，serving 在线服务）
 scripts/                可直接运行的入口脚本
 tests/                  标准库 unittest（本机无 pytest）
 data/processed/         产出（train/val/test、recall/ranked_candidates.csv + 各 summary.json）
