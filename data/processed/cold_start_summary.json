@@ -1,0 +1,238 @@
+{
+  "synthetic": true,
+  "note": "natural cold segments inestimable (see audit); effect estimated by stratified entity-masking simulation, all statistics/model recomputed after masking; not a real-platform cold-start gain",
+  "seeds": [
+    20261226,
+    20261227,
+    20261228,
+    20261229,
+    20261230
+  ],
+  "n_mask_users": 30,
+  "n_mask_items": 20,
+  "natural_audit": {
+    "train_users_seen": 300,
+    "train_items_seen": 200,
+    "unseen_users": 0,
+    "seen_no_positive_users": 1,
+    "short_history_users": 7,
+    "unseen_items": 0,
+    "seen_no_positive_items": 13,
+    "short_history_items": 29,
+    "future_clicks_by_cold_users": 17,
+    "future_clicks_on_cold_items": 33,
+    "future_clicks_by_seen_no_positive_users": 0,
+    "future_clicks_on_seen_no_positive_items": 6,
+    "verdict": "natural cold segments too small to estimate; masked simulation used instead"
+  },
+  "segments": {
+    "new_user": {
+      "n_eval": {
+        "mean": 28.2,
+        "seed_std": 0.7483314773547882
+      },
+      "relevant_total": {
+        "mean": 95.8,
+        "seed_std": 7.678541528180987
+      },
+      "fallback_rate": {
+        "mean": 1.0,
+        "seed_std": 0.0
+      },
+      "exploration_rate": {
+        "mean": 1.0,
+        "seed_std": 0.0
+      },
+      "pool_coverage": {
+        "mean": 0.7300089269424245,
+        "seed_std": 0.03218263089119057
+      },
+      "coverage@10": {
+        "mean": 0.16599999999999998,
+        "seed_std": 0.010677078252031309
+      },
+      "ndcg@10": {
+        "mean": 0.35419127040018983,
+        "seed_std": 0.054990254521501074
+      },
+      "popularity_ndcg@10": {
+        "mean": 0.36810886878252536,
+        "seed_std": 0.062397369577260255,
+        "per_seed": [
+          0.32486450518309906,
+          0.34924354569651245,
+          0.40141430350741586,
+          0.4711594262346246,
+          0.29386256329097493
+        ]
+      },
+      "paired_diff": {
+        "mean": -0.013917598382335541,
+        "seed_std": 0.011465132145075784,
+        "per_seed": [
+          -0.020071191798599466,
+          -0.0007491643855591625,
+          -0.02520062666408666,
+          -0.02422449463151955,
+          0.0006574855680871356
+        ]
+      }
+    },
+    "new_item": {
+      "n_eval": {
+        "mean": 68.0,
+        "seed_std": 13.221195104830729
+      },
+      "relevant_total": {
+        "mean": 76.0,
+        "seed_std": 15.786069808536892
+      },
+      "fallback_rate": {
+        "mean": 0.011647812971342384,
+        "seed_std": 0.010502766712851644
+      },
+      "exploration_rate": {
+        "mean": 1.0,
+        "seed_std": 0.0
+      },
+      "pool_coverage": {
+        "mean": 0.0,
+        "seed_std": 0.0
+      },
+      "coverage@10": {
+        "mean": 0.202,
+        "seed_std": 0.010770329614269006
+      },
+      "ndcg@10": {
+        "mean": 0.012283981467164373,
+        "seed_std": 0.0052634325795401955
+      },
+      "popularity_ndcg@10": {
+        "mean": 0.0,
+        "seed_std": 0.0,
+        "per_seed": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "paired_diff": {
+        "mean": 0.012283981467164373,
+        "seed_std": 0.0052634325795401955,
+        "per_seed": [
+          0.012044367763245328,
+          0.01580691908820121,
+          0.01111787793530338,
+          0.019049979886508563,
+          0.003400762662563387
+        ]
+      }
+    },
+    "both_new": {
+      "n_eval": {
+        "mean": 7.0,
+        "seed_std": 2.280350850198276
+      },
+      "relevant_total": {
+        "mean": 7.4,
+        "seed_std": 2.0591260281974
+      },
+      "fallback_rate": {
+        "mean": 1.0,
+        "seed_std": 0.0
+      },
+      "exploration_rate": {
+        "mean": 1.0,
+        "seed_std": 0.0
+      },
+      "pool_coverage": {
+        "mean": 0.0,
+        "seed_std": 0.0
+      },
+      "coverage@10": {
+        "mean": 0.094,
+        "seed_std": 0.019339079605813714
+      },
+      "ndcg@10": {
+        "mean": 0.03368043203612966,
+        "seed_std": 0.01993849147535638
+      },
+      "popularity_ndcg@10": {
+        "mean": 0.0,
+        "seed_std": 0.0,
+        "per_seed": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "paired_diff": {
+        "mean": 0.03368043203612966,
+        "seed_std": 0.01993849147535638,
+        "per_seed": [
+          0.05781296526357758,
+          0.036133103289735985,
+          0.026278620574353442,
+          0.04817747105298131,
+          0.0
+        ]
+      }
+    },
+    "warm_guardrail": {
+      "n_eval": {
+        "mean": 253.0,
+        "seed_std": 1.4142135623730951
+      },
+      "relevant_total": {
+        "mean": 867.8,
+        "seed_std": 14.524462124292244
+      },
+      "fallback_rate": {
+        "mean": 0.033246314787076445,
+        "seed_std": 0.009690152129892764
+      },
+      "exploration_rate": {
+        "mean": 1.0,
+        "seed_std": 0.0
+      },
+      "pool_coverage": {
+        "mean": 0.5463713937546663,
+        "seed_std": 0.011318303899758209
+      },
+      "coverage@10": {
+        "mean": 0.261,
+        "seed_std": 0.015297058540778348
+      },
+      "ndcg@10": {
+        "mean": 0.18104915874112898,
+        "seed_std": 0.010561157787663086
+      },
+      "pure_logreg_ndcg@10": {
+        "mean": 0.18595972989679777,
+        "seed_std": 0.009975601724849752,
+        "per_seed": [
+          0.1772425589100877,
+          0.19598222006288168,
+          0.19483853797185238,
+          0.1906255429064981,
+          0.17110978963266896
+        ]
+      },
+      "probe_cost_diff": {
+        "mean": -0.0049105711556687885,
+        "seed_std": 0.001622199494496187,
+        "per_seed": [
+          -0.0036955611463534536,
+          -0.006487379356012466,
+          -0.002607378335455234,
+          -0.0048797998346783705,
+          -0.006882737105844418
+        ]
+      }
+    }
+  }
+}

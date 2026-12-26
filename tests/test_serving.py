@@ -68,10 +68,16 @@ def _service(budget_ms=200.0, pool=None):
             "item_id": [2, 3, 1, 2],
             "sources": ["itemcf+mf", "popularity", "mf", "itemcf"],
         })
-    return RecommenderService(bundle, stats, pool,
-                              known_users={0, 1, 2},
-                              clicked_by_user={0: {0, 1}, 1: {0}},
-                              budget_ms=budget_ms)
+    return RecommenderService(
+        bundle, stats, pool,
+        known_users={0, 1, 2},
+        clicked_by_user={0: {0, 1}, 1: {0}},
+        budget_ms=budget_ms,
+        # 显式计数：三位用户都暖、四个物品都暖（无冷物品探针干扰）
+        user_impressions=np.array([10.0, 10.0, 10.0]),
+        user_click_counts=np.array([5.0, 5.0, 5.0]),
+        item_impressions=np.array([10.0, 10.0, 10.0, 10.0]),
+        item_click_counts=np.array([5.0, 5.0, 5.0, 5.0]))
 
 
 class TestModelBundle(unittest.TestCase):
@@ -113,13 +119,14 @@ class TestRecommend(unittest.TestCase):
         scores = [it["score"] for it in resp["items"]]
         self.assertEqual(scores, sorted(scores, reverse=True))
 
-    def test_unknown_user_hot_fallback_labelled(self):
+    def test_unknown_user_cold_tiered_labelled(self):
+        # 切片 6：未知用户是 unseen_entity，走分层兜底而非纯热门
         resp = _service().recommend(9999, k=2)
-        self.assertEqual(resp["fallback_reason"], "unknown_user")
-        self.assertEqual(resp["served_by"], "popularity_fallback")
-        self.assertEqual(resp["model_version"], FALLBACK_MODEL_VERSION)
+        self.assertEqual(resp["fallback_reason"], "unseen_entity")
+        self.assertEqual(resp["served_by"], "cold_start_tiered")
+        self.assertEqual(resp["model_version"], "cold_start_tiered_v1")
         self.assertEqual(len(resp["items"]), 2)  # 不静默返回空列表
-        self.assertEqual(resp["items"][0]["sources"], ["popularity_fallback"])
+        self.assertEqual(resp["items"][0]["sources"], ["popularity"])
 
     def test_empty_pool_hot_fallback_excludes_clicked(self):
         pool = pd.DataFrame({"user_id": [0], "item_id": [2],

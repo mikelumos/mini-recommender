@@ -19,6 +19,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
+from mini_recommender.cold_start import history_counts
 from mini_recommender.config import DEFAULT_CONFIG
 from mini_recommender.ranking import DEFAULT_RANK, build_feature_stats
 from mini_recommender.serving import ModelBundle, RecommenderService
@@ -35,11 +36,13 @@ def build_service(data_dir: Path, budget_ms: float = 200.0,
     stats = build_feature_stats(train, items, cfg, rcfg)
     clicked = (train[train["clicked"] == 1]
                .groupby("user_id")["item_id"].apply(set).to_dict())
+    counts = history_counts(train, cfg.n_users, cfg.n_items,
+                            cfg.n_categories)
     return RecommenderService(
         bundle, stats, pool,
         known_users=set(range(cfg.n_users)),
         clicked_by_user={int(u): set(v) for u, v in clicked.items()},
-        budget_ms=budget_ms)
+        budget_ms=budget_ms, feature_as_of="train_days_0-9", **counts)
 
 
 def _show(title: str, resp: dict) -> None:

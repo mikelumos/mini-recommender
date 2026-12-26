@@ -5,10 +5,10 @@
   "requests": 300,
   "k": 10,
   "latency_ms": {
-    "p50": 0.364,
-    "p99": 0.628,
-    "max": 0.922
+    "p50": 0.439,
+    "p99": 0.538,
+    "max": 1.0
   },
-  "fallbacks": 0,
+  "fallbacks": 8,
   "budget_ms": 200.0
 }

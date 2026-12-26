@@ -60,8 +60,12 @@ HTTP（`scripts/serve.py`，只监听 127.0.0.1）：
 3. 打分完成但已超延迟预算（默认 200ms）→ 丢弃迟到结果，
    热门榜兜底，`fallback_reason="timeout"`。
 
-冷启动的完整分层（新用户探索预算等）是切片 6；这里只做
-「不白屏、标明降级」的底线。
+冷启动的完整分层已在切片 6 落地（见 docs/cold_start.md）：
+未知用户不再走纯热门，而是 `unseen_entity` 分层兜底
+（热门 6 + 类目层 2 + 探索位 2）；日志契约升 v2，
+响应新增 feature_version / feature_as_of / generated_at /
+event_time / log_schema_version / user_state，
+每条 item 新增 tier / is_exploration / item_state / score_type。
 
 ## 真实运行（2026-12-25，合成数据）
 

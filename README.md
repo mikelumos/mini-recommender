@@ -17,8 +17,8 @@
 | 3. 排序模型 | ✅ 2026-12-23 |
 | 4. 离线评估（指标口径写清） | ✅ 2026-12-24 |
 | 5. 在线服务接口 | ✅ 2026-12-25 |
-| 6. 冷启动兜底 | ⏳ 下一步 |
-| 7. 数据回流与再训练 | |
+| 6. 冷启动兜底 | ✅ 2026-12-26 |
+| 7. 数据回流与再训练 | ⏳ 下一步 |
 | 8. 监控与回滚 | |
 | 9. README 与复现说明 | |
 | 10. 作品集收尾 | |
@@ -173,10 +173,41 @@ unknown user 9999: served_by=popularity_fallback fallback_reason=unknown_user
 字段够切片 7 回流 join）。细节见 [docs/serving.md](docs/serving.md)。
 43 个单元测试全过（含真 HTTP 与只加载打分一致性）。
 
+## 切片 6：冷启动兜底（已完成）
+
+实体状态只用打分前历史判定并分开标：`unseen_entity`（从未出现）/
+`seen_no_positive`（有曝光零点击）/ `short_history`（点击 <3）/
+`warm`；特征缺失/过期单独标，不混进冷启动。冷用户一屏
+热门 6 + 类目层 2 + 探索位 2（Thompson 选类目、含冷物品探针，
+预算 20% 写死在配置）；暖用户末位留 1 格新物品探针。
+日志契约升 v2（feature_version / generated_at / event_time /
+feature_as_of / log_schema_version）。
+
+自然段不可估：train 期 300 用户/200 物品全部出现过，零点击
+用户 1 人、零点击物品 13 个，未来期点击几乎为 0。效果用受控
+实体遮蔽模拟（分层抽 30 用户+20 物品、遮蔽后热门/召回/特征/
+模型 mean-std 全重算、5 种子）：
+
+```bash
+PYTHONPATH=src python3 scripts/run_cold_start.py
+```
+
+```text
+new_user       NDCG@10=0.3542 热门=0.3681 diff=-0.0139（探索学费，短期输热门）
+new_item       NDCG@10=0.0123 热门=0.0000 pool_coverage=0.0000（探针是唯一通道）
+both_new       NDCG@10=0.0337 热门=0.0000 n_eval=7.0（样本小，只说明能命中）
+warm_guardrail 探针成本=-0.0049 NDCG@10（相对约 -2.6%，5 种子全负）
+```
+
+读法：分层买的是学习信号不是第一屏分数；新物品召回覆盖为零、
+探针从不可能变可能；暖用户成本有价签、护栏盯它。细节与口径见
+[docs/cold_start.md](docs/cold_start.md)。53 个单元测试全过，
+重跑 summary md5 不变。
+
 ## 目录
 
 ```
-src/mini_recommender/   核心代码（config 配置，data 数据流水线，recall 召回，ranking 排序，evaluation 评估，serving 在线服务）
+src/mini_recommender/   核心代码（config 配置，data 数据流水线，recall 召回，ranking 排序，evaluation 评估，serving 在线服务，cold_start 冷启动）
 scripts/                可直接运行的入口脚本
 tests/                  标准库 unittest（本机无 pytest）
 data/processed/         产出（train/val/test、recall/ranked_candidates.csv + 各 summary.json）
