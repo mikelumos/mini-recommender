@@ -114,3 +114,12 @@ warm_guardrail n_eval=253.0 NDCG@10=0.1810  纯logreg=0.1860 探针成本=-0.004
 Thompson 可复现、分层抽样覆盖、特征问题不混冷启动、
 暖用户探针封顶、遮蔽后热门归零）。重跑
 `cold_start_summary.json` md5 不变（0ec9cf1c…）。
+
+## 策略 v3 变更（切片 7）
+
+探索随机从每用户固定种子改逐请求 rng（seed 进日志），
+日志契约升 v3 并记 propensity 与 Thompson 后验。遮蔽模拟
+在 v3 下重跑：new_user NDCG@10=0.3543（切片 6 为 0.3542）、
+new_item 0.0168、warm_guardrail 成本 -0.0049，结论不变；
+`cold_start_summary.json` 已更新为 v3 口径。细节见
+[feedback.md](feedback.md)。

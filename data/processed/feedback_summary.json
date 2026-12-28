@@ -1,0 +1,282 @@
+{
+  "synthetic": true,
+  "feedback_mode": "replay_simulation_val_clicks_not_online_traffic",
+  "event_day": 10,
+  "feature_cutoff_day": 10,
+  "requests": 300,
+  "exposures": 3000,
+  "control_no_probe_users": 13,
+  "exploration_slots": 295,
+  "click_injection": {
+    "replay_clicks": 112,
+    "duplicate_injected": 12,
+    "orphan_injected": 5,
+    "late_injected": 3
+  },
+  "audit_cutoff_day11": {
+    "exposure_rows_in": 3000,
+    "click_events_in": 132,
+    "duplicate_exposures_dropped": 0,
+    "duplicate_clicks_dropped": 12,
+    "orphan_clicks": 5,
+    "clicks_before_exposure": 0,
+    "clicks_after_window": 3,
+    "matched_clicks_in_window": 112,
+    "mature_rows": 112,
+    "pending_rows": 2888,
+    "mature_positives": 112,
+    "cutoff_day": 11,
+    "label_window_days": 2
+  },
+  "audit_cutoff_day12": {
+    "exposure_rows_in": 3000,
+    "click_events_in": 132,
+    "duplicate_exposures_dropped": 0,
+    "duplicate_clicks_dropped": 12,
+    "orphan_clicks": 5,
+    "clicks_before_exposure": 0,
+    "clicks_after_window": 3,
+    "matched_clicks_in_window": 112,
+    "mature_rows": 3000,
+    "pending_rows": 0,
+    "mature_positives": 112,
+    "cutoff_day": 12,
+    "label_window_days": 2
+  },
+  "snapshot": {
+    "dataset_version": "feedback_snapshot_v1_d322d4fed68e94e4",
+    "inclusion_rule_version": "feedback_inclusion_v1",
+    "cutoff_day": 12,
+    "label_window_days": 2,
+    "main_rows": 2705,
+    "main_positives": 111,
+    "main_negatives": 2594,
+    "main_positive_rate": 0.041035,
+    "neg_pos_ratio": 23.3694,
+    "negative_sampling": "none_all_mature_nonprobe_negatives",
+    "sample_weight_policy": "all_ones_v1_ips_not_applied",
+    "probe_rows": 295,
+    "probe_clicks": 1,
+    "probe_nonclicks_excluded_from_negatives": 294,
+    "pending_excluded": 0,
+    "main_by_segment": {
+      "cold": 64,
+      "warm": 2641
+    },
+    "main_by_slot_type": {
+      "category_probe": 2,
+      "exploitation_category": 14,
+      "exploitation_logreg": 2641,
+      "exploitation_popularity": 48
+    },
+    "probe_by_slot_type": {
+      "cold_item_probe": 287,
+      "exploration_thompson": 8
+    }
+  },
+  "probe_by_slot": {
+    "cold_item_probe": {
+      "rows": 287,
+      "clicks": 1,
+      "ctr": 0.003484
+    },
+    "exploration_thompson": {
+      "rows": 8,
+      "clicks": 0,
+      "ctr": 0.0
+    }
+  },
+  "probe_new_item_clicks": {
+    "14": 1
+  },
+  "ips_readiness": {
+    "n": 295,
+    "propensity_min": 0.003876,
+    "propensity_median": 0.5,
+    "max_weight_unclipped": 257.9979,
+    "weight_clip": 20.0,
+    "ess_clipped": 152.99,
+    "ess_unclipped": 14.09,
+    "min_ess_required": 100.0,
+    "n_positives": 1,
+    "min_positives_required": 20,
+    "ips_ready": false,
+    "reason": "probe positives 1 below 20; IPS would be driven by a handful of clicks, keep probe isolation in v1"
+  },
+  "candidate": {
+    "model_version": "logreg_no_category_v2_candidate",
+    "weights": [
+      0.100033,
+      -0.036807,
+      -0.010799,
+      0.039663,
+      0.337363
+    ],
+    "bias": -3.260702,
+    "train_logloss": 0.164532,
+    "old_weights": [
+      0.842667,
+      -0.154035,
+      0.073609,
+      0.010039,
+      0.020407
+    ],
+    "old_bias": -2.072827
+  },
+  "holdout_regression": {
+    "note": "test days12-13 already opened in slice 4; regression comparison only, not untouched holdout",
+    "old_bundle_old_features_reference": {
+      "n_eval_users": 219,
+      "ndcg@10": 0.198544,
+      "recall@10": 0.268874
+    },
+    "old_bundle_updated_features": {
+      "n_eval_users": 219,
+      "ndcg@10": 0.193434,
+      "recall@10": 0.268874
+    },
+    "candidate_updated_features": {
+      "n_eval_users": 219,
+      "ndcg@10": 0.188546,
+      "recall@10": 0.26583
+    },
+    "warm_segment": {
+      "old": {
+        "n_eval_users": 215,
+        "ndcg@10": 0.194026,
+        "recall@10": 0.27
+      },
+      "candidate": {
+        "n_eval_users": 215,
+        "ndcg@10": 0.189046,
+        "recall@10": 0.266899
+      }
+    },
+    "cold_segment": {
+      "old": {
+        "n_eval_users": 4,
+        "ndcg@10": 0.16163,
+        "recall@10": 0.208333
+      },
+      "candidate": {
+        "n_eval_users": 4,
+        "ndcg@10": 0.16163,
+        "recall@10": 0.208333
+      }
+    },
+    "new_item_segment": {
+      "n_eval_users": 3,
+      "cold_items_at_day10": 13,
+      "old_recall@10": 0.0,
+      "candidate_recall@10": 0.0
+    },
+    "calibration_top10": {
+      "old": {
+        "n": 3000,
+        "mean_pred": 0.317779,
+        "observed_rate": 0.037333,
+        "ece": 0.280445,
+        "brier": 0.115862,
+        "bins": [
+          {
+            "bin": [
+              0.2,
+              0.3
+            ],
+            "n": 1500,
+            "mean_pred": 0.2626,
+            "observed_rate": 0.0233
+          },
+          {
+            "bin": [
+              0.3,
+              0.4
+            ],
+            "n": 1211,
+            "mean_pred": 0.348,
+            "observed_rate": 0.038
+          },
+          {
+            "bin": [
+              0.4,
+              0.5
+            ],
+            "n": 215,
+            "mean_pred": 0.4341,
+            "observed_rate": 0.0744
+          },
+          {
+            "bin": [
+              0.5,
+              0.6
+            ],
+            "n": 4,
+            "mean_pred": 0.5872,
+            "observed_rate": 0.5
+          },
+          {
+            "bin": [
+              0.6,
+              0.7
+            ],
+            "n": 70,
+            "mean_pred": 0.6038,
+            "observed_rate": 0.1857
+          }
+        ]
+      },
+      "candidate": {
+        "n": 3000,
+        "mean_pred": 0.042279,
+        "observed_rate": 0.036667,
+        "ece": 0.006472,
+        "brier": 0.034448,
+        "bins": [
+          {
+            "bin": [
+              0.0,
+              0.1
+            ],
+            "n": 2926,
+            "mean_pred": 0.0383,
+            "observed_rate": 0.0325
+          },
+          {
+            "bin": [
+              0.1,
+              0.2
+            ],
+            "n": 4,
+            "mean_pred": 0.1774,
+            "observed_rate": 0.5
+          },
+          {
+            "bin": [
+              0.2,
+              0.3
+            ],
+            "n": 70,
+            "mean_pred": 0.2002,
+            "observed_rate": 0.1857
+          }
+        ]
+      },
+      "note": "label = test relevant hit; replay label definition differs from click probability, compare old vs candidate only"
+    }
+  },
+  "gate": {
+    "tolerances": {
+      "ndcg@10": 0.002,
+      "ece": 0.02,
+      "new_item_recall@10": 0.01
+    },
+    "checks": {
+      "ndcg@10_not_worse_than_old_minus_tol": false,
+      "ece_not_worse_than_old_plus_tol": true,
+      "new_item_recall_not_worse_than_old_minus_tol": true
+    },
+    "passed": false,
+    "decision": "keep_old_bundle",
+    "auto_promoted": false
+  }
+}

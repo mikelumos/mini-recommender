@@ -1,0 +1,376 @@
+{
+  "synthetic": true,
+  "mode": "replay_simulation_plus_fault_injection_not_online",
+  "gate_config_version": "gate_config_v1",
+  "gate_config_hash": "6e3ca20776e3f803",
+  "ece_bin_edges": [
+    0.0,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    1.0
+  ],
+  "intercept_candidate": {
+    "model_version": "logreg_no_category_v1_intercept_calibrated",
+    "intercept_shift": -2.230078,
+    "bias_old": -2.072827,
+    "bias_new": -4.302905,
+    "fit_dataset_version": "feedback_snapshot_v1_d322d4fed68e94e4",
+    "fit_rows": 2641,
+    "fit_positives": 110,
+    "top10_identical_to_old": true
+  },
+  "test_regression": {
+    "note": "test days12-13 opened in slice 4; regression comparison only, not untouched holdout",
+    "n_eval_users": 219,
+    "ndcg@10": {
+      "old": 0.193434,
+      "intercept": 0.193434,
+      "v2_candidate": 0.188546
+    },
+    "ece_top10": {
+      "old": 0.280445,
+      "intercept": 0.015116,
+      "v2_candidate": 0.006472
+    },
+    "ece_bins_intercept": [
+      {
+        "bin": [
+          0.0,
+          0.1
+        ],
+        "n": 2926,
+        "mean_pred": 0.0471,
+        "observed_rate": 0.0332
+      },
+      {
+        "bin": [
+          0.1,
+          0.2
+        ],
+        "n": 74,
+        "mean_pred": 0.1403,
+        "observed_rate": 0.2027
+      }
+    ]
+  },
+  "shadow": {
+    "old_to_v2": {
+      "n_users": 300,
+      "score_psi_old_to_new": 7.831394,
+      "top10_overlap_mean": 0.981,
+      "old_score_mean": 0.191078,
+      "new_score_mean": 0.02572
+    },
+    "old_to_intercept": {
+      "n_users": 300,
+      "score_psi_old_to_new": 7.885983,
+      "top10_overlap_mean": 1.0,
+      "old_score_mean": 0.191078,
+      "new_score_mean": 0.025811
+    },
+    "extra_scoring_note": "measured in stdout; volatile latency not stored",
+    "isolation": "shadow scores computed offline on same snapshot; never entered exposures/propensity/feedback"
+  },
+  "drift_psi": {
+    "feature_psi_stats_update": {
+      "cat_affinity": 0.00634,
+      "user_cat_ctr": 0.196776,
+      "item_pop_log": 0.005012,
+      "item_ctr_smooth": 0.310786,
+      "user_activity_log": 0.023233,
+      "rr_popularity": 0.0,
+      "rr_itemcf": 0.000708,
+      "rr_mf": 0.0
+    },
+    "feature_psi_max": 0.310786,
+    "fault_item_pop_log_x10": 8.251477
+  },
+  "gates": {
+    "intercept_candidate": {
+      "gate_config_version": "gate_config_v1",
+      "gate_config_hash": "6e3ca20776e3f803",
+      "checks": [
+        {
+          "name": "data_integrity",
+          "kind": "hard",
+          "status": "pass",
+          "detail": "leakage_rows=0, missing_propensity_rate=0.0"
+        },
+        {
+          "name": "service_safety",
+          "kind": "hard",
+          "status": "pass",
+          "detail": "error_rate=0.0, p99_latency_ms=<measured,see stdout>"
+        },
+        {
+          "name": "primary_noninferiority",
+          "kind": "hard",
+          "status": "pass",
+          "detail": "ndcg@10 new=0.193434 old=0.193434 diff=+0.000000 tol=0.002"
+        },
+        {
+          "name": "segment:cold",
+          "kind": "alarm",
+          "status": "insufficient_sample",
+          "detail": "n_eval_users=4 below floor 30; alarm only, neither blocks nor certifies"
+        },
+        {
+          "name": "segment:new_item",
+          "kind": "alarm",
+          "status": "insufficient_sample",
+          "detail": "n_eval_users=3 below floor 30; alarm only, neither blocks nor certifies"
+        },
+        {
+          "name": "segment:warm",
+          "kind": "hard",
+          "status": "pass",
+          "detail": "n=215 diff=+0.000000"
+        },
+        {
+          "name": "ece_ceiling",
+          "kind": "hard",
+          "status": "pass",
+          "detail": "ece=0.015116 ceiling=0.05"
+        },
+        {
+          "name": "drift_psi",
+          "kind": "alarm",
+          "status": "alarm",
+          "detail": "feature_psi_max=0.310786 warn>=0.1 alarm>=0.25; drift alarms, never auto-blocks"
+        },
+        {
+          "name": "shadow_overlap",
+          "kind": "alarm",
+          "status": "pass",
+          "detail": "top10_overlap=1.000000 min=0.5"
+        },
+        {
+          "name": "short_window_ctr",
+          "kind": "alarm",
+          "status": "pass",
+          "detail": "ctr_rel_change=+0.0000; short-window CTR alarms only, performance rollback is pre-registered"
+        }
+      ],
+      "hard_failed": [],
+      "alarms": [
+        "segment:cold",
+        "segment:new_item",
+        "drift_psi"
+      ],
+      "decision": "pass"
+    },
+    "v2_candidate": {
+      "gate_config_version": "gate_config_v1",
+      "gate_config_hash": "6e3ca20776e3f803",
+      "checks": [
+        {
+          "name": "data_integrity",
+          "kind": "hard",
+          "status": "pass",
+          "detail": "leakage_rows=0, missing_propensity_rate=0.0"
+        },
+        {
+          "name": "service_safety",
+          "kind": "hard",
+          "status": "pass",
+          "detail": "error_rate=0.0, p99_latency_ms=<measured,see stdout>"
+        },
+        {
+          "name": "primary_noninferiority",
+          "kind": "hard",
+          "status": "fail",
+          "detail": "ndcg@10 new=0.188546 old=0.193434 diff=-0.004889 beyond tol=0.002; calibration gains cannot offset this (lexicographic)"
+        },
+        {
+          "name": "segment:cold",
+          "kind": "alarm",
+          "status": "insufficient_sample",
+          "detail": "n_eval_users=4 below floor 30; alarm only, neither blocks nor certifies"
+        },
+        {
+          "name": "segment:new_item",
+          "kind": "alarm",
+          "status": "insufficient_sample",
+          "detail": "n_eval_users=3 below floor 30; alarm only, neither blocks nor certifies"
+        },
+        {
+          "name": "segment:warm",
+          "kind": "hard",
+          "status": "pass",
+          "detail": "n=215 diff=-0.004980"
+        },
+        {
+          "name": "ece_ceiling",
+          "kind": "hard",
+          "status": "pass",
+          "detail": "ece=0.006472 ceiling=0.05"
+        },
+        {
+          "name": "drift_psi",
+          "kind": "alarm",
+          "status": "alarm",
+          "detail": "feature_psi_max=0.310786 warn>=0.1 alarm>=0.25; drift alarms, never auto-blocks"
+        },
+        {
+          "name": "shadow_overlap",
+          "kind": "alarm",
+          "status": "pass",
+          "detail": "top10_overlap=0.981000 min=0.5"
+        },
+        {
+          "name": "short_window_ctr",
+          "kind": "alarm",
+          "status": "pass",
+          "detail": "ctr_rel_change=+0.0000; short-window CTR alarms only, performance rollback is pre-registered"
+        }
+      ],
+      "hard_failed": [
+        "primary_noninferiority"
+      ],
+      "alarms": [
+        "segment:cold",
+        "segment:new_item",
+        "drift_psi"
+      ],
+      "decision": "block_candidate"
+    }
+  },
+  "fault_injection_decisions": {
+    "healthy_baseline": "pass",
+    "data_leakage_rows_5": "block_candidate",
+    "missing_propensity_2pct": "block_candidate",
+    "error_rate_5pct": "rollback_immediately",
+    "p99_latency_900ms": "rollback_immediately",
+    "primary_ndcg_drop_0.01": "block_candidate",
+    "warm_segment_drop_0.05": "block_candidate",
+    "cold_segment_drop_tiny_n": "pass",
+    "ece_0.20": "block_candidate",
+    "drift_psi_fault_only": "pass",
+    "ctr_drop_30pct_short_window": "pass",
+    "missing_service_metrics": "rollback_immediately"
+  },
+  "rollback_drill": {
+    "initial": {
+      "expected_deployment_version": "deploy_v1",
+      "echoed_deployment_version": "deploy_v1",
+      "verified": true
+    },
+    "after_switch": {
+      "expected_deployment_version": "deploy_v1_intercept",
+      "echoed_deployment_version": "deploy_v1_intercept",
+      "verified": true
+    },
+    "blind_switch_refused": true,
+    "after_rollback": {
+      "expected_deployment_version": "deploy_v1",
+      "echoed_deployment_version": "deploy_v1",
+      "verified": true
+    },
+    "history": [
+      "deploy_v1",
+      "deploy_v1_intercept"
+    ],
+    "alert_dedup": {
+      "fired": [
+        true,
+        false,
+        true
+      ],
+      "suppressed": {
+        "drift_psi": 1
+      }
+    },
+    "latch": {
+      "first": true,
+      "second_while_latched": false,
+      "after_manual_reset": true
+    }
+  },
+  "performance_rollback_simulated": {
+    "before_decision_point": {
+      "decision": "not_judged_before_decision_point",
+      "total_exposures": 24000,
+      "note": "pre-registered: no peeking"
+    },
+    "at_decision_point_sustained_drop": {
+      "decision": "rollback",
+      "total_exposures": 24000,
+      "sustained_windows_checked": 2,
+      "min_rel_ctr_drop": 0.1
+    },
+    "at_decision_point_one_window": {
+      "decision": "insufficient_exposures",
+      "total_exposures": 12000,
+      "min_exposures": 20000
+    },
+    "synthetic_replay_exposures": {
+      "decision": "insufficient_exposures",
+      "total_exposures": 6000,
+      "min_exposures": 20000
+    }
+  },
+  "dashboard": [
+    {
+      "name": "ctr",
+      "value": 0.037333,
+      "status": "ok",
+      "numerator": 112,
+      "denominator": 3000,
+      "window": "simulated_day_10",
+      "segment": "all",
+      "sample_size": 3000,
+      "last_event_seconds": 999940.0,
+      "freshness_seconds": 60.0
+    },
+    {
+      "name": "ctr_missing_logs",
+      "value": null,
+      "status": "unknown",
+      "numerator": null,
+      "denominator": null,
+      "window": "simulated_day_10",
+      "segment": "all",
+      "sample_size": null,
+      "last_event_seconds": null,
+      "freshness_seconds": null
+    },
+    {
+      "name": "fallback_rate",
+      "value": 0.026667,
+      "status": "stale",
+      "numerator": 8,
+      "denominator": 300,
+      "window": "simulated_day_10",
+      "segment": "all",
+      "sample_size": 300,
+      "last_event_seconds": 992800.0,
+      "freshness_seconds": 7200.0
+    },
+    {
+      "name": "probe_ctr",
+      "value": 0.00339,
+      "status": "ok",
+      "numerator": 1,
+      "denominator": 295,
+      "window": "simulated_day_10",
+      "segment": "probe",
+      "sample_size": 295,
+      "last_event_seconds": 999940.0,
+      "freshness_seconds": 60.0
+    }
+  ],
+  "service_observed": {
+    "requests": 300,
+    "exposures": 3000,
+    "p99_within_budget": true,
+    "p99_budget_ms": 200.0,
+    "missing_propensity_rate_exploration": 0.0
+  }
+}

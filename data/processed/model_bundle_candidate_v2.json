@@ -1,0 +1,45 @@
+{
+  "format_version": 1,
+  "model_version": "logreg_no_category_v2_candidate",
+  "variant": "no_category",
+  "train_window": "feedback day10 served exposures, labels replay val days10-11, features cutoff day10",
+  "feature_names": [
+    "item_pop_log",
+    "item_ctr_smooth",
+    "rr_popularity",
+    "rr_itemcf",
+    "rr_mf"
+  ],
+  "weights": [
+    0.10003346441295041,
+    -0.036806663959125775,
+    -0.010798549070556846,
+    0.039662782353969535,
+    0.33736340267733117
+  ],
+  "bias": -3.260702141481314,
+  "mean": [
+    4.058610050331583,
+    0.22997480161578815,
+    0.20843813508323675,
+    0.2119075349174585,
+    0.20754438299777214
+  ],
+  "std": [
+    0.49211378400343037,
+    0.06982657591327732,
+    0.17733497345417443,
+    0.20764849521466364,
+    0.17786743350804426
+  ],
+  "extra": {
+    "synthetic": true,
+    "dataset_version": "feedback_snapshot_v1_d322d4fed68e94e4",
+    "inclusion_rule_version": "feedback_inclusion_v1",
+    "sample_weight_policy": "all_ones_v1_ips_not_applied",
+    "negative_sampling": "none_all_mature_nonprobe_negatives",
+    "train_rows": 2705,
+    "train_positives": 111,
+    "note": "candidate only; not auto-promoted, shadow/gray in slice 8"
+  }
+}

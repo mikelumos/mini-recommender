@@ -18,8 +18,8 @@
 | 4. 离线评估（指标口径写清） | ✅ 2026-12-24 |
 | 5. 在线服务接口 | ✅ 2026-12-25 |
 | 6. 冷启动兜底 | ✅ 2026-12-26 |
-| 7. 数据回流与再训练 | ⏳ 下一步 |
-| 8. 监控与回滚 | |
+| 7. 数据回流与再训练 | ✅ 2026-12-27 |
+| 8. 监控与回滚 | ⏳ 下一步 |
 | 9. README 与复现说明 | |
 | 10. 作品集收尾 | |
 
@@ -204,10 +204,75 @@ warm_guardrail 探针成本=-0.0049 NDCG@10（相对约 -2.6%，5 种子全负�
 [docs/cold_start.md](docs/cold_start.md)。53 个单元测试全过，
 重跑 summary md5 不变。
 
+## 切片 7：数据回流与再训练（已完成）
+
+先修日志契约 v2→v3：Thompson 改逐请求随机并记后验
+alpha/beta/theta、每条 item 记 slot_type 与 propensity
+（确定性位记 1，暖探针 1/候选数真概率，冷探索位整套策略
+Monte Carlo 256 次估计）、数值型 feature_cutoff_day 可与
+event_day 比较断言。回流口径：标签窗口 2 天、pending 不训、
+request_id+item_id 去重、探针样本隔离不进主训练集（探针
+未点击不作负样本）、快照 dataset_version 内容哈希留档、
+IPS 先查 ESS+探针正例双门槛。点击是回放式模拟（served
+物品在 val 期被真实点过才记点击），不是真实线上流量。
+
+```bash
+PYTHONPATH=src python3 scripts/run_feedback.py
+```
+
+```text
+served day10: 300 请求 3000 曝光 对照桶13人 探索位295
+cutoff day11: mature=112 pending=2888（标签没熟，训练被拦）
+cutoff day12: 主集2705行 正例111(4.1%) 探针295行 点击1
+ips: ESS_clipped=152.99 但探针正例1<20 → 不启用，继续隔离
+holdout(test回归对照): old NDCG@10=0.1934 candidate=0.1885
+gate: NDCG 差 -0.0049 超容差 → keep_old_bundle，不自动替换
+```
+
+读法：候选在回流数据上重训把 bias 从 -2.07 校准到 -3.26
+（ECE 0.280→0.006，标签定义不同只比相对），但排序变差
+被门禁拦下，旧模型继续服役——训出来 ≠ 上线。主集全是
+模型自己选的 top-10，选择偏差让热门度权重 0.84→0.10，
+是 Day301 反馈回路的现场。细节见 [docs/feedback.md](docs/feedback.md)。
+66 个单元测试全过，重跑 summary md5 不变。
+
+## 切片 8：监控与回滚（已完成）
+
+硬门禁词典序：数据完整性 → 服务安全（失败立即回滚）→
+主指标非劣（segment 护栏带样本量下限，cold n=4/new_item
+n=3 只报警标样本不足）→ ECE 天花板 0.05；校准收益不能抵
+NDCG 跌幅。漂移 PSI、影子重合率、短窗 CTR 只报警。
+另做只校准旧模型截距的影子候选（回流主集拟合、test 只
+评估）：名次与旧模型逐用户完全一致，分数尺度修回来。
+回滚是原子 bundle 切换（模型/feature/policy/门禁哈希一起
+版本化）+ 探针核对回显版本 + latch 人工复位；看板缺日志
+显示 unknown 不显示 0。
+
+```bash
+PYTHONPATH=src python3 scripts/run_monitoring.py
+```
+
+```text
+intercept delta=-2.2301 bias -2.0728 -> -4.3029（主集2641行拟合）
+test回归: NDCG@10 old=0.1934 intercept=0.1934 v2=0.1885
+ECE old=0.2804 intercept=0.0151 v2=0.0065
+gate: intercept=pass; v2=block_candidate（ECE好也抵不了NDCG跌）
+故障注入12项: 健康pass/硬故障拦或回滚/报警项只报警，全部符合预期
+回滚演练: 切截距版→探针核对✓→盲切被拒✓→回滚旧版→核对✓
+```
+
+读法：旧模型分数失控主要是截距问题，不必重训权重去修
+（重训顺带把排序学坏）；特征 PSI 报警（item_ctr_smooth
+0.311）是回流更新的已知原因，查清确认而非自动拦。
+截距候选只是影子候选、没有自动上线；回放 3000 曝光不够
+预注册性能回滚的 20000 下限，判不了就如实说判不了。
+细节见 [docs/monitoring.md](docs/monitoring.md)。
+86 个单元测试全过，重跑 summary md5 不变。
+
 ## 目录
 
 ```
-src/mini_recommender/   核心代码（config 配置，data 数据流水线，recall 召回，ranking 排序，evaluation 评估，serving 在线服务，cold_start 冷启动）
+src/mini_recommender/   核心代码（config 配置，data 数据流水线，recall 召回，ranking 排序，evaluation 评估，serving 在线服务，cold_start 冷启动，feedback 数据回流，monitoring 监控回滚）
 scripts/                可直接运行的入口脚本
 tests/                  标准库 unittest（本机无 pytest）
 data/processed/         产出（train/val/test、recall/ranked_candidates.csv + 各 summary.json）

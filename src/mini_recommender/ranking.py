@@ -199,10 +199,13 @@ class LogRegModel:
 
 
 def train_logreg(X: np.ndarray, y: np.ndarray,
-                 rcfg: RankConfig = DEFAULT_RANK) -> LogRegModel:
+                 rcfg: RankConfig = DEFAULT_RANK,
+                 sample_weight: np.ndarray | None = None) -> LogRegModel:
     """全批量梯度下降训逻辑回归：标准化 -> 迭代 -> 返回模型。
 
-    损失 = 平均对数损失 + l2 * |w|^2（偏置不正则化）。
+    损失 = 加权平均对数损失 + l2 * |w|^2（偏置不正则化）；
+    sample_weight 为 None 时等价于全 1（切片 7 回流 v1 主训练集
+    权重全 1，IPS 权重留待样本够了再用，接口先备好并留档）。
     零初始化 + 固定步长，同数据重跑逐字一致。
     """
     mean = X.mean(axis=0)
@@ -211,12 +214,19 @@ def train_logreg(X: np.ndarray, y: np.ndarray,
     Xs = (X - mean) / std
     w = np.zeros(X.shape[1])
     b = 0.0
-    n = len(y)
+    if sample_weight is None:
+        sw = np.ones(len(y))
+    else:
+        sw = np.asarray(sample_weight, dtype=float)
+        if sw.shape != (len(y),) or (sw < 0).any() or sw.sum() <= 0:
+            raise ValueError("sample_weight must be non-negative, "
+                             "same length as y, positive sum")
+    total = sw.sum()
     for _ in range(rcfg.iters):
         p = _sigmoid(Xs @ w + b)
-        err = p - y
-        grad_w = Xs.T @ err / n + 2.0 * rcfg.l2 * w
-        grad_b = err.mean()
+        err = sw * (p - y)
+        grad_w = Xs.T @ err / total + 2.0 * rcfg.l2 * w
+        grad_b = err.sum() / total
         w -= rcfg.lr * grad_w
         b -= rcfg.lr * grad_b
     return LogRegModel(weights=w, bias=float(b), mean=mean, std=std,

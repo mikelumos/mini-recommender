@@ -18,6 +18,7 @@ http.server（无 Flask/FastAPI，不假装跑过）；特征原料（FeatureSta
 
 from __future__ import annotations
 
+import hashlib
 import json
 import time
 import uuid
@@ -41,13 +42,22 @@ from .cold_start import (
     ColdStartConfig,
     classify_entity,
     slot_counts,
-    thompson_category_order,
+    thompson_sample,
 )
 from .ranking import FEATURE_NAMES, FeatureStats, LogRegModel, feature_matrix
 
 BUNDLE_FORMAT_VERSION = 1
 FALLBACK_MODEL_VERSION = "popularity_fallback_v1"
 FEATURE_VERSION = "features_v1"
+POLICY_VERSION = "serving_policy_v3"  # 切片 7：逐请求随机 + propensity 日志
+# slot_type：位置是怎么选出来的（回流分段隔离靠它，不靠猜 tier）
+SLOT_BY_TIER = {
+    "logreg": "exploitation_logreg",
+    "popularity": "exploitation_popularity",
+    "category": "exploitation_category",
+    "category_probe": "category_probe",
+    "exploration": "exploration_thompson",
+}
 
 
 @dataclass
@@ -168,10 +178,15 @@ class RecommenderService:
     - 特征缺失/过期、空池、超时：热门兜底，fallback_reason
       与真冷启动分开标，绝不静默返回空列表。
 
-    响应带日志契约 v2 字段（切片 7 回流 join 用）：
-    feature_version / generated_at / event_time / feature_as_of /
-    log_schema_version；每条 item 带 tier / is_exploration /
-    item_state / score_type——score 口径随 tier 变，不许混比。
+    响应带日志契约 v3 字段（切片 7 回流 join 用）：v2 五字段外加
+    policy_version / rng_seed / feature_cutoff_day（数值型截止，
+    可与 event_day 比较）/ experiment_bucket；每条 item 带 tier /
+    slot_type / is_exploration / item_state / score_type /
+    propensity（确定性位记 1，探索位记真实选择概率估计，
+    原始值照记、裁剪只在训练时）/ Thompson 后验参数。
+    探索随机是逐请求的（rng_seed 随请求变并进日志），不是
+    切片 6 的每用户固定种子——否则 propensity 对应的是假设
+    策略、不是实际 served 策略。
     """
 
     def __init__(self, bundle: ModelBundle, stats: FeatureStats,
@@ -190,6 +205,8 @@ class RecommenderService:
                  feature_missing_users: set[int] | None = None,
                  cold_cfg: ColdStartConfig = DEFAULT_COLD,
                  enable_warm_probe: bool = True,
+                 feature_cutoff_day: int | None = None,
+                 propensity_mc_reps: int = 256,
                  clock: Callable[[], datetime] | None = None):
         bundle.validate()
         self.bundle = bundle
@@ -203,6 +220,10 @@ class RecommenderService:
         self.feature_missing_users = set(feature_missing_users or set())
         self.cold_cfg = cold_cfg
         self.enable_warm_probe = enable_warm_probe
+        # 数值型特征截止（不含）：特征只用了 day < feature_cutoff_day
+        # 的数据。字符串 feature_as_of 人看，数值型给断言用。
+        self.feature_cutoff_day = feature_cutoff_day
+        self.propensity_mc_reps = int(propensity_mc_reps)
         self._clock = clock or (lambda: datetime.now(timezone.utc))
         # 候选池按用户预分组，请求时不再扫全表
         self._pool_by_user: dict[int, pd.DataFrame] = {
@@ -270,7 +291,15 @@ class RecommenderService:
     # ---- 内部：组装一条结果 ----
     def _make_item(self, item_id: int, score: float, score_type: str,
                    sources: list[str], tier: str,
-                   is_exploration: bool = False) -> dict:
+                   is_exploration: bool = False,
+                   slot_type: str | None = None,
+                   propensity: float | None = 1.0,
+                   propensity_basis: str = "deterministic",
+                   thompson: dict | None = None,
+                   candidate_count: int | None = None) -> dict:
+        # propensity 定义（切片 7 写死）：该物品被选进这个位置的概率。
+        # position 单独记，不进 propensity。确定性利用位记 1 不记
+        # null；探索位先占位 None，由调用方用真实策略估计后回填。
         return {
             "item_id": int(item_id),
             "position": 0,  # 出列表时统一编号
@@ -278,9 +307,15 @@ class RecommenderService:
             "score_type": score_type,
             "sources": sources,
             "tier": tier,
+            "slot_type": slot_type or SLOT_BY_TIER.get(tier, tier),
             "is_exploration": bool(is_exploration),
             "item_state": self.item_state(item_id),
             "category_id": int(self.stats.item_category[item_id]),
+            "propensity": (None if propensity is None
+                           else round(float(propensity), 6)),
+            "propensity_basis": propensity_basis,
+            "thompson": thompson,
+            "candidate_count": candidate_count,
         }
 
     @staticmethod
@@ -315,14 +350,8 @@ class RecommenderService:
                 break
         return items
 
-    def _pick_cold_item(self, user_id: int, category: int | None,
-                        exclude: set[int]) -> int | None:
-        """冷物品探针选品：在目标类目的冷物品里按用户种子轮转。
-
-        冷物品之间没有可比的正反馈信号，全推同一件会让其余冷物品
-        永远没曝光；按 (seed, user) 确定性轮转把探针流量摊开，
-        同一用户重跑结果不变（可复现），生产应按天轮换种子。
-        """
+    def _cold_candidates(self, user_id: int, category: int | None,
+                         exclude: set[int]) -> list[int]:
         seen = self.clicked_by_user.get(user_id, set())
         cands = [i for i in self._cold_items
                  if i not in seen and i not in exclude]
@@ -331,15 +360,34 @@ class RecommenderService:
                       if int(self.stats.item_category[i]) == category]
             if in_cat:
                 cands = in_cat
+        return cands
+
+    def _pick_cold_item(self, user_id: int, category: int | None,
+                        exclude: set[int],
+                        rng: np.random.Generator
+                        ) -> tuple[int, int] | None:
+        """冷物品探针选品：候选集内均匀随机（逐请求 rng）。
+
+        切片 6 是每用户固定种子轮转，同一用户每次结果不变；
+        切片 7 改逐请求均匀抽，propensity = 1/候选数是真概率，
+        候选数随日志留档。返回 (item_id, 候选数)。
+        """
+        cands = self._cold_candidates(user_id, category, exclude)
         if not cands:
             return None
-        rng = np.random.default_rng(
-            self.cold_cfg.seed + user_id * 1009 + (category or 0) * 9176)
-        return int(cands[int(rng.integers(len(cands)))])
+        return int(cands[int(rng.integers(len(cands)))]), len(cands)
 
-    def _cold_items_for(self, user_id: int, k: int,
-                        state: str) -> list[dict]:
-        """冷用户分层兜底：热门 60% + 类目层 20% + 探索位 20%。"""
+    def _cold_items_for(self, user_id: int, k: int, state: str,
+                        rng: np.random.Generator,
+                        probe_enabled: bool = True) -> list[dict]:
+        """冷用户分层兜底：热门 60% + 类目层 20% + 探索位 20%。
+
+        探索随机来自逐请求 rng（调用方传入并把 seed 进日志）；
+        探索位的 propensity 先占位 None，由
+        _fill_cold_propensities 用同一策略 Monte Carlo 回填。
+        probe_enabled=False 是无探针对照桶：探索位改热门填充，
+        slot_type 标 control_no_probe_fill，不假装探过。
+        """
         pop_n, cat_n, exp_n = slot_counts(k, self.cold_cfg)
         seen = self.clicked_by_user.get(user_id, set())
         items: list[dict] = []
@@ -347,32 +395,39 @@ class RecommenderService:
 
         def add(item_id: int, score: float, score_type: str,
                 sources: list[str], tier: str,
-                exploration: bool = False) -> bool:
+                exploration: bool = False, **kw) -> bool:
             if item_id in chosen or item_id in seen:
                 return False
             chosen.add(item_id)
             items.append(self._make_item(item_id, score, score_type,
-                                         sources, tier, exploration))
+                                         sources, tier, exploration,
+                                         **kw))
             return True
 
-        def add_popularity(n: int) -> None:
+        def add_popularity(n: int, slot_type: str | None = None) -> None:
             added = 0
             for item_id in self._hot_items:
                 if added >= n:
                     break
                 if add(item_id, self._hot_scores[item_id],
                        "popularity_user_count", ["popularity"],
-                       "popularity"):
+                       "popularity", slot_type=slot_type):
                     added += 1
 
         def add_category_rep(category: int, tier: str,
-                             exploration: bool = False) -> bool:
+                             exploration: bool = False,
+                             thompson: dict | None = None) -> bool:
             for item_id in self._items_by_category.get(category, []):
+                kw = {}
+                if exploration:
+                    kw = {"propensity": None,
+                          "propensity_basis": "monte_carlo_pending",
+                          "thompson": thompson}
                 if add(item_id, self._hot_scores[item_id],
                        "popularity_user_count",
                        ["exploration_thompson" if exploration
                         else "category_popularity"],
-                       tier, exploration):
+                       tier, exploration, **kw):
                     return True
             return False
 
@@ -405,65 +460,148 @@ class RecommenderService:
                 added += 1
         if added < cat_n:
             add_popularity(cat_n - added)
-        # L4 探索位（预算内）：Thompson 选类目；第一格类目代表，
-        # 第二格起给冷物品探针（新物品第一次曝光的机会）
-        rng = np.random.default_rng(self.cold_cfg.seed + user_id * 7919)
-        theta_order = thompson_category_order(cat_clicks, cat_imprs, rng,
-                                              self.cold_cfg)
+        # L4 探索位（预算内）或对照桶热门填充
+        if not probe_enabled:
+            add_popularity(exp_n, slot_type="control_no_probe_fill")
+            return items[:k]
+        theta_order, theta, alpha, beta = thompson_sample(
+            cat_clicks, cat_imprs, rng, self.cold_cfg)
         added = 0
         for slot, category in enumerate(theta_order):
             if added >= exp_n:
                 break
+            thompson = {"category_id": int(category),
+                        "alpha": round(float(alpha[category]), 6),
+                        "beta": round(float(beta[category]), 6),
+                        "theta": round(float(theta[category]), 6)}
             if slot == 1:
-                probe = self._pick_cold_item(user_id, category, chosen)
-                if probe is not None and add(
-                        probe, float(self.stats.item_ctr_smooth[probe]),
-                        "item_ctr_prior", ["cold_item_probe"],
-                        "exploration", exploration=True):
-                    added += 1
-                    continue
+                picked = self._pick_cold_item(user_id, category,
+                                              chosen, rng)
+                if picked is not None:
+                    probe, n_cands = picked
+                    if add(probe,
+                           float(self.stats.item_ctr_smooth[probe]),
+                           "item_ctr_prior", ["cold_item_probe"],
+                           "exploration", exploration=True,
+                           slot_type="cold_item_probe",
+                           propensity=None,
+                           propensity_basis="monte_carlo_pending",
+                           thompson=thompson,
+                           candidate_count=n_cands):
+                        added += 1
+                        continue
             if add_category_rep(category, "exploration",
-                                exploration=True):
+                                exploration=True, thompson=thompson):
                 added += 1
         if added < exp_n:
             add_popularity(exp_n - added)
         return items[:k]
 
-    def _warm_items_for(self, user_id: int, k: int) -> list[dict]:
-        """暖用户：logreg 排序 + 末位 1 格新物品探针（预算封顶）。"""
+    def _fill_cold_propensities(self, user_id: int, k: int,
+                                state: str, items: list[dict],
+                                mc_seed: int) -> None:
+        """Monte Carlo 估计探索位 propensity（原地回填）。
+
+        把整套冷用户策略（同一后验、同一确定性层、同一去重
+        顺序）用独立 rng 重跑 reps 次，数每个探索物品被选进
+        探索位的频率——这是对实际 served 策略的估计，不是
+        后验均值冒充。add-1 平滑防 0 概率（被选中的物品
+        概率不可能是 0）；原始估计照记，裁剪只在训练时。
+        MC 标准误约 sqrt(p(1-p)/reps)，reps 随日志留档。
+        """
+        targets = [it for it in items if it["is_exploration"]]
+        if not targets:
+            return
+        reps = self.propensity_mc_reps
+        counts: dict[int, int] = {}
+        seq = np.random.SeedSequence(mc_seed)
+        for child in seq.spawn(reps):
+            rng = np.random.default_rng(child)
+            for it in self._cold_items_for(user_id, k, state, rng,
+                                           probe_enabled=True):
+                if it["is_exploration"]:
+                    counts[it["item_id"]] = counts.get(it["item_id"],
+                                                       0) + 1
+        for it in targets:
+            c = counts.get(it["item_id"], 0)
+            it["propensity"] = round((c + 1) / (reps + 2), 6)
+            it["propensity_basis"] = (
+                f"monte_carlo_whole_policy_add1_reps{reps}")
+            it["propensity_mc_count"] = int(c)
+            it["propensity_mc_reps"] = int(reps)
+
+    def _warm_items_for(self, user_id: int, k: int,
+                        rng: np.random.Generator,
+                        probe_enabled: bool = True) -> list[dict]:
+        """暖用户：logreg 排序 + 末位 1 格新物品探针（预算封顶）。
+
+        探针类目 = 用户亲和最高且有冷物品的类目（确定性）；
+        类目内冷物品均匀随机（逐请求 rng），propensity =
+        1/候选数是真概率。对照桶 probe_enabled=False 时
+        末位还给排序结果。
+        """
         probe_slots = (self.cold_cfg.warm_probe_slots
-                       if self.enable_warm_probe and k >= 5 else 0)
+                       if self.enable_warm_probe and probe_enabled
+                       and k >= 5 else 0)
         items = self._logreg_items(user_id, k - probe_slots)
         if probe_slots:
             chosen = {it["item_id"] for it in items}
-            # 探针类目 = 用户亲和最高且有冷物品的类目
+            seen = self.clicked_by_user.get(user_id, set())
             affinity = self.stats.cat_affinity[user_id]
             probe = None
+            n_cands = 0
             for category in np.argsort(-affinity, kind="stable"):
-                probe = self._pick_cold_item(user_id, int(category),
-                                             chosen)
-                if probe is not None and int(
-                        self.stats.item_category[probe]) == int(category):
+                cands = [i for i in self._cold_items
+                         if i not in seen and i not in chosen
+                         and int(self.stats.item_category[i])
+                         == int(category)]
+                if cands:
+                    probe = int(cands[int(rng.integers(len(cands)))])
+                    n_cands = len(cands)
                     break
-                probe = None
             if probe is not None:
                 items.append(self._make_item(
                     probe, float(self.stats.item_ctr_smooth[probe]),
                     "item_ctr_prior", ["cold_item_probe"],
-                    "exploration", is_exploration=True))
+                    "exploration", is_exploration=True,
+                    slot_type="cold_item_probe",
+                    propensity=1.0 / n_cands,
+                    propensity_basis="uniform_cold_probe",
+                    candidate_count=n_cands))
             else:  # 没有冷物品可探，位置还给排序结果
                 items = self._logreg_items(user_id, k)
         return items
 
     def recommend(self, user_id: int, k: int = 10,
                   request_id: str | None = None,
-                  event_time: str | None = None) -> dict:
-        """一次推荐请求。返回 JSON 可序列化的 dict（契约见 docs/serving.md）。"""
+                  event_time: str | None = None,
+                  event_day: int | None = None,
+                  rng_seed: int | None = None,
+                  probe_enabled: bool = True,
+                  experiment_bucket: str | None = None) -> dict:
+        """一次推荐请求。返回 JSON 可序列化的 dict（契约见 docs/serving.md）。
+
+        rng_seed 不给时由 request_id 派生：逐请求不同、给定
+        request_id 可复现，seed 本身进日志。event_day 是数值型
+        模拟/业务时钟（与 feature_cutoff_day 同单位），与真实
+        墙钟 generated_at 分开，不混用。
+        """
         if k <= 0:
             raise ValueError(f"k must be positive, got {k}")
+        if (event_day is not None
+                and self.feature_cutoff_day is not None
+                and self.feature_cutoff_day > event_day):
+            raise ValueError(
+                f"feature_cutoff_day {self.feature_cutoff_day} > "
+                f"event_day {event_day}: features would peek future")
         start = time.perf_counter()
         request_id = request_id or uuid.uuid4().hex
         user_id = int(user_id)
+        if rng_seed is None:
+            rng_seed = int.from_bytes(
+                hashlib.sha256(request_id.encode()).digest()[:4],
+                "big")
+        rng = np.random.default_rng(rng_seed)
         generated_at = self._clock().isoformat()
         state = self.user_state(user_id)
 
@@ -479,7 +617,8 @@ class RecommenderService:
             fallback_reason = "empty_candidate_pool"
 
         if fallback_reason is None:
-            items = self._warm_items_for(user_id, k)
+            items = self._warm_items_for(user_id, k, rng,
+                                         probe_enabled)
             served_by = "logreg"
             model_version = self.bundle.model_version
             # 超时检查：算完了但已超预算，丢弃迟到结果走热门兜底
@@ -490,7 +629,12 @@ class RecommenderService:
                 served_by = "popularity_fallback"
                 model_version = FALLBACK_MODEL_VERSION
         elif fallback_reason in COLD_STATES:
-            items = self._cold_items_for(user_id, k, state)
+            items = self._cold_items_for(user_id, k, state, rng,
+                                         probe_enabled)
+            if probe_enabled:
+                self._fill_cold_propensities(
+                    user_id, k, state, items,
+                    mc_seed=(rng_seed ^ 0x5EED) & 0xFFFFFFFF)
             served_by = "cold_start_tiered"
             model_version = COLD_MODEL_VERSION
         else:
@@ -504,14 +648,21 @@ class RecommenderService:
             "user_id": user_id,
             "model_version": model_version,
             "bundle_model_version": self.bundle.model_version,
+            "policy_version": POLICY_VERSION,
             "served_by": served_by,
             "fallback_reason": fallback_reason,
             "user_state": state,
             "segment": ("cold" if state in COLD_STATES else "warm"),
             "exploration_slots": sum(1 for it in items
                                      if it["is_exploration"]),
+            "experiment_bucket": experiment_bucket or (
+                "probe_enabled" if probe_enabled
+                else "control_no_probe"),
+            "rng_seed": int(rng_seed),
             "feature_version": self.feature_version,
             "feature_as_of": self.feature_as_of,
+            "feature_cutoff_day": self.feature_cutoff_day,
+            "event_day": event_day,
             "generated_at": generated_at,
             "event_time": event_time or generated_at,
             "log_schema_version": LOG_SCHEMA_VERSION,

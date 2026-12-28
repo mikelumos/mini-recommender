@@ -1,4 +1,4 @@
-"""冷启动测试：状态判定、分层拼法、探索预算、日志契约 v2、遮蔽卫生。"""
+"""冷启动测试：状态判定、分层拼法、探索预算、日志契约 v3、遮蔽卫生。"""
 
 import sys
 import unittest
@@ -122,8 +122,8 @@ class TestTieredServing(unittest.TestCase):
         self.assertEqual(len({it["item_id"] for it in resp["items"]}), 10)
         self.assertEqual([it["position"] for it in resp["items"]],
                          list(range(1, 11)))
-        # 日志契约 v2 五字段齐全
-        self.assertEqual(resp["log_schema_version"], 2)
+        # 日志契约 v3 五字段齐全
+        self.assertEqual(resp["log_schema_version"], 3)
         self.assertEqual(resp["feature_version"], "features_v1")
         self.assertEqual(resp["feature_as_of"], "train_days_0-9")
         self.assertEqual(resp["event_time"], "2026-12-26T09:40:00+08:00")

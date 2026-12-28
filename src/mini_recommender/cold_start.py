@@ -46,7 +46,8 @@ SHORT_HISTORY = "short_history"
 WARM = "warm"
 COLD_STATES = (UNSEEN, SEEN_NO_POSITIVE, SHORT_HISTORY)
 
-LOG_SCHEMA_VERSION = 2
+LOG_SCHEMA_VERSION = 3  # v3（切片 7）：policy_version / slot_type /
+# propensity / Thompson 后验与逐请求 rng_seed / 数值型 feature_cutoff_day
 COLD_MODEL_VERSION = "cold_start_tiered_v1"
 
 
@@ -97,6 +98,37 @@ def slot_counts(k: int, cfg: ColdStartConfig = DEFAULT_COLD
     return popularity, category, exploration
 
 
+def thompson_posterior(cat_clicks: np.ndarray,
+                       cat_impressions: np.ndarray,
+                       cfg: ColdStartConfig = DEFAULT_COLD
+                       ) -> tuple[np.ndarray, np.ndarray]:
+    """Beta 后验参数：alpha = 先验伪点击 + 真点击，
+    beta = 先验伪未点 + 真未点。切片 7 起 alpha/beta 要进日志——
+    事后无法重构当时后验，propensity 估计靠它。"""
+    alpha = cfg.prior_clicks + np.asarray(cat_clicks, dtype=float)
+    beta = (cfg.prior_impressions - cfg.prior_clicks
+            + np.maximum(np.asarray(cat_impressions, dtype=float)
+                         - np.asarray(cat_clicks, dtype=float), 0.0))
+    return alpha, beta
+
+
+def thompson_sample(cat_clicks: np.ndarray,
+                    cat_impressions: np.ndarray,
+                    rng: np.random.Generator,
+                    cfg: ColdStartConfig = DEFAULT_COLD
+                    ) -> tuple[list[int], np.ndarray,
+                               np.ndarray, np.ndarray]:
+    """一次 Thompson 抽样：返回 (类目顺序, theta, alpha, beta)。
+
+    theta 是这次请求实际抽到的值，必须随日志留档（切片 7）：
+    只记后验均值冒充选择概率是错的，均值不是被选中的概率。
+    """
+    alpha, beta = thompson_posterior(cat_clicks, cat_impressions, cfg)
+    theta = rng.beta(alpha, beta)
+    order = [int(c) for c in np.argsort(-theta, kind="stable")]
+    return order, theta, alpha, beta
+
+
 def thompson_category_order(cat_clicks: np.ndarray,
                             cat_impressions: np.ndarray,
                             rng: np.random.Generator,
@@ -104,16 +136,10 @@ def thompson_category_order(cat_clicks: np.ndarray,
                             ) -> list[int]:
     """按 Beta 后验采样给类目排序（Thompson）。
 
-    后验 alpha = 先验伪点击 + 真点击，beta = 先验伪未点 + 真未点。
     无历史时退化为均匀先验采样（广覆盖探针）；点击一来后验被
     行为接管——先验是旋钮，不是硬规则（Day305 概念三）。
     """
-    alpha = cfg.prior_clicks + np.asarray(cat_clicks, dtype=float)
-    beta = (cfg.prior_impressions - cfg.prior_clicks
-            + np.maximum(np.asarray(cat_impressions, dtype=float)
-                         - np.asarray(cat_clicks, dtype=float), 0.0))
-    theta = rng.beta(alpha, beta)
-    return [int(c) for c in np.argsort(-theta, kind="stable")]
+    return thompson_sample(cat_clicks, cat_impressions, rng, cfg)[0]
 
 
 def stratified_sample(counts: np.ndarray, n_sample: int,

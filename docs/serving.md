@@ -94,3 +94,15 @@ HTTP 冒烟实测：`/health` 200、未知用户 `/recommend` 返回
 5 特征逻辑回归——这不说明真实服务延迟（网络、特征查询、并发
 排队都没算）。这一切片真正交付的是**契约与降级纪律**：
 产物包完整、版本可反查、降级标明原因、曝光字段够回流 join。
+
+## 日志契约 v3（切片 7 更新）
+
+切片 7 把日志契约升到 v3：响应新增 `policy_version` /
+`rng_seed` / `feature_cutoff_day`（数值型）/ `event_day` /
+`experiment_bucket`，每条 item 新增 `slot_type` /
+`propensity` / `propensity_basis` / `thompson` /
+`candidate_count`。探索随机改逐请求（切片 6 是每用户固定
+种子），propensity 是真实选择概率估计（确定性位记 1）。
+代价：冷请求因 Monte Carlo propensity 估计延迟涨到
+17–71ms，300 用户 p99 44.5ms（2026-12-27 重跑实测）。
+口径与回流用法见 [feedback.md](feedback.md)。
