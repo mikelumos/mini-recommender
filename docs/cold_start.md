@@ -81,18 +81,18 @@ demo unseen user 9999:        tiers=popularity×6+category_probe×2+exploration�
 demo seen_no_positive user 239: 同上分层，fallback_reason=seen_no_positive
 demo warm user 0:             logreg×9 + exploration×1（末位冷物品探针）
 
-new_user       n_eval=28.2  NDCG@10=0.3542  热门=0.3681  diff=-0.0139±0.0115
+new_user       n_eval=28.2  NDCG@10=0.3580  热门=0.3681  diff=-0.0101±0.0137
                pool_coverage=0.7300 coverage@10=0.1660 fallback=1.0
-new_item       n_eval=68.0  NDCG@10=0.0123  热门=0.0000  diff=+0.0123±0.0053
+new_item       n_eval=68.0  NDCG@10=0.0180  热门=0.0000  diff=+0.0180±0.0088
                pool_coverage=0.0000 coverage@10=0.2020
-both_new       n_eval=7.0   NDCG@10=0.0337  热门=0.0000  diff=+0.0337±0.0199
+both_new       n_eval=7.0   NDCG@10=0.0000  热门=0.0000  diff=+0.0000±0.0000
                pool_coverage=0.0000 coverage@10=0.0940
-warm_guardrail n_eval=253.0 NDCG@10=0.1810  纯logreg=0.1860 探针成本=-0.0049±0.0016
+warm_guardrail n_eval=253.0 NDCG@10=0.1808  纯logreg=0.1858 探针成本=-0.0050±0.0015
 ```
 
 读法（不粉饰）：
 
-1. **新用户分层短期输给纯热门**（-0.0139，5 种子里 4 个为负）。
+1. **新用户分层短期输给纯热门**（-0.0101，5 种子里 4 个为负）。
    这是探索的学费：类目/探索位挤掉了热门物品，而合成数据的
    未来点击本身带曝光偏置、偏爱热门。分层买的不是第一屏
    NDCG，是「学到这个用户喜欢什么」——本模拟只量一屏，
@@ -100,20 +100,20 @@ warm_guardrail n_eval=253.0 NDCG@10=0.1810  纯logreg=0.1860 探针成本=-0.004
    本项目没有，不假装量过）。
 2. **新物品在召回池里覆盖率为 0.0000**（5 种子全零）：三路召回
    对从未出现的物品一格都不给，排序再强也捞不回来。
-   探针位是它唯一的曝光通道，NDCG 从 0 抬到 0.0123——
+   探针位是它唯一的曝光通道，NDCG 从 0 抬到 0.0180——
    绝对值很小（每人一格、冷物品之间无信号可分），
    但方向是「从不可能到可能」。
-3. **both_new 样本太小**（每种子平均 7 人），0.0337±0.0199
-   只能说明探针能命中、不能当稳定收益报。
-4. **暖用户探针成本可量且稳定**：-0.0049 NDCG@10
+3. **both_new 样本太小**（每种子平均 7 人），固定种子下 0.0000，
+   这次没命中，更不能当稳定收益报。
+4. **暖用户探针成本可量且稳定**：-0.0050 NDCG@10
    （相对约 -2.6%，5 种子全负）。这就是探索预算的价签——
    上线时拿它和新物品学习速度换，护栏盯这个数，
    不是探索免费、也不是探索无价。
 
 单元测试 53 个全过（新增 10 个：四状态判定、预算拆分、
 Thompson 可复现、分层抽样覆盖、特征问题不混冷启动、
-暖用户探针封顶、遮蔽后热门归零）。重跑
-`cold_start_summary.json` md5 不变（0ec9cf1c…）。
+暖用户探针封顶、遮蔽后热门归零）。切片 9 固定种子后
+重跑 md5 不变（149b63db…），由 reproduction_manifest.json 锁定。
 
 ## 策略 v3 变更（切片 7）
 
@@ -123,3 +123,7 @@ Thompson 可复现、分层抽样覆盖、特征问题不混冷启动、
 new_item 0.0168、warm_guardrail 成本 -0.0049，结论不变；
 `cold_start_summary.json` 已更新为 v3 口径。细节见
 [feedback.md](feedback.md)。
+
+> 切片 9 复现核查发现：遮蔽模拟此前未给 Thompson 传固定种子，
+> 数字每次跑会飘（both_new 曾报 0.0337）。已固定 rng_seed 并按
+> 可复现数字更新上表；结论方向不变，both_new 改为未命中如实记录。

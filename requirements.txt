@@ -1,3 +1,4 @@
-numpy>=1.26
-pandas>=2.1
+numpy==1.26.4
+pandas==2.1.4
 # 本机没有 sklearn / pytest：模型手写 NumPy 实现，测试用标准库 unittest
+# 精确版本锁（切片 9 同环境复现档）；Python 3.12.3 见 .python-version

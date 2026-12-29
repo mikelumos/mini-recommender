@@ -83,24 +83,24 @@ def main() -> int:
         latencies.append(resp["latency_ms"])
         fallbacks += resp["fallback_reason"] is not None
     lat = np.array(latencies)
+    # 易变延迟只打 stdout、不落盘（切片 9）：落盘的 summary 必须可 md5 复现，
+    # 不靠 verify 忽略名单掩盖。延迟是本机进程内量级，不代表真实服务。
+    latency = {"p50": round(float(np.percentile(lat, 50)), 3),
+               "p99": round(float(np.percentile(lat, 99)), 3),
+               "max": round(float(lat.max()), 3)}
     summary = {
         "synthetic": True,
-        "note": "in-process latency on this machine; not a production "
-                "service measurement",
+        "note": "deterministic fields only; in-process latency printed to "
+                "stdout, not persisted (volatile, machine-specific)",
         "model_version": service.bundle.model_version,
         "requests": int(len(lat)),
         "k": 10,
-        "latency_ms": {
-            "p50": round(float(np.percentile(lat, 50)), 3),
-            "p99": round(float(np.percentile(lat, 99)), 3),
-            "max": round(float(lat.max()), 3),
-        },
         "fallbacks": int(fallbacks),
         "budget_ms": service.budget_ms,
     }
-    print(f"\n300 known users: latency p50={summary['latency_ms']['p50']}ms "
-          f"p99={summary['latency_ms']['p99']}ms "
-          f"max={summary['latency_ms']['max']}ms fallbacks={fallbacks}")
+    print(f"\n300 known users: latency p50={latency['p50']}ms "
+          f"p99={latency['p99']}ms max={latency['max']}ms "
+          f"fallbacks={fallbacks}")
     (data_dir / "serving_summary.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"wrote {data_dir}/serving_summary.json")

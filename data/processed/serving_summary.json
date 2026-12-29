@@ -1,14 +1,9 @@
 {
   "synthetic": true,
-  "note": "in-process latency on this machine; not a production service measurement",
+  "note": "deterministic fields only; in-process latency printed to stdout, not persisted (volatile, machine-specific)",
   "model_version": "logreg_no_category_v1",
   "requests": 300,
   "k": 10,
-  "latency_ms": {
-    "p50": 0.431,
-    "p99": 44.5,
-    "max": 71.494
-  },
   "fallbacks": 8,
   "budget_ms": 200.0
 }

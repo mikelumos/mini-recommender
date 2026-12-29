@@ -1,0 +1,83 @@
+{
+  "manifest_version": 1,
+  "note": "exact_files=同环境 md5 逐字一致; metric_tolerances=异环境预声明容差带; volatile_checks=易变字段只验存在性且不落盘",
+  "environment": {
+    "python": "3.12.3",
+    "numpy": "1.26.4",
+    "pandas": "2.1.4",
+    "pythonhashseed": "0"
+  },
+  "seeds": {
+    "data_generation": 20261221,
+    "bootstrap": 20261224,
+    "cold_start_masking": [
+      20261226,
+      20261227,
+      20261228,
+      20261229,
+      20261230
+    ],
+    "feedback_rng_base": 20261227
+  },
+  "exact_files": {
+    "data/processed/summary.json": "3c23a76f3e3fa4dbf9ca5d76dfb46f09",
+    "data/processed/recall_summary.json": "3f14bf4216b03cfddd8cc192fd41e968",
+    "data/processed/ranking_summary.json": "04dfe2a271ed0a08e2a276d6bfcf8678",
+    "data/processed/evaluation_summary.json": "a37af550887a35020d673dfc7ea9a175",
+    "data/processed/model_bundle.json": "db5a3341ecc6e095cfc0bd9c12ef032c",
+    "data/processed/cold_start_summary.json": "149b63db32b706984b9d3c5a24cfdda3",
+    "data/processed/feedback_summary.json": "9495f3ece8b2f722b231f1a97a1f2dd0",
+    "data/processed/model_bundle_candidate_v2.json": "6bd5701b2831b49d9c060ec074b41717",
+    "data/processed/monitoring_summary.json": "2fd500dbf926034cdfbde43997da46ba",
+    "data/processed/model_bundle_intercept_calibrated.json": "b405a4a3d3ab22604a1d24664e4add14",
+    "data/processed/serving_summary.json": "2b1ba5b36375c987c8bccd2d562c58c2"
+  },
+  "metric_tolerances": [
+    {
+      "file": "data/processed/evaluation_summary.json",
+      "path": "test_metrics.logreg_ranking.ndcg@10",
+      "expected": 0.198544,
+      "tolerance": 0.002
+    },
+    {
+      "file": "data/processed/evaluation_summary.json",
+      "path": "test_metrics.popularity.ndcg@10",
+      "expected": 0.196891,
+      "tolerance": 0.002
+    },
+    {
+      "file": "data/processed/cold_start_summary.json",
+      "path": "segments.new_user.ndcg@10.mean",
+      "expected": 0.35803417214854816,
+      "tolerance": 0.005
+    },
+    {
+      "file": "data/processed/monitoring_summary.json",
+      "path": "test_regression.ndcg@10.old",
+      "expected": 0.193434,
+      "tolerance": 0.002
+    },
+    {
+      "file": "data/processed/monitoring_summary.json",
+      "path": "test_regression.ece_top10.intercept",
+      "expected": 0.015116,
+      "tolerance": 0.005
+    }
+  ],
+  "volatile_checks": [
+    {
+      "file": "data/processed/serving_summary.json",
+      "required_fields": [
+        "synthetic",
+        "model_version",
+        "requests",
+        "k",
+        "fallbacks",
+        "budget_ms"
+      ],
+      "forbidden_fields": [
+        "latency_ms"
+      ]
+    }
+  ]
+}

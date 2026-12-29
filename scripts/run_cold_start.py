@@ -180,13 +180,14 @@ def run_seed(seed, train, future, items, cfg):
     lists, baseline, pure_lists = {}, {}, {}
     fallback_flags, exploration_flags = {}, {}
     for u in range(cfg.n_users):
-        resp = service.recommend(u, k=K, request_id=f"sim-{seed}-{u}")
+        resp = service.recommend(u, k=K, request_id=f"sim-{seed}-{u}",
+                                 rng_seed=seed * 1000 + u)  # 固定种子：模拟可复现
         lists[u] = [it["item_id"] for it in resp["items"]]
         fallback_flags[u] = resp["fallback_reason"] is not None
         exploration_flags[u] = resp["exploration_slots"] > 0
         baseline[u] = [it["item_id"]
                        for it in service._hot_items_for(u, K)]
-        pure = pure_service.recommend(u, k=K)
+        pure = pure_service.recommend(u, k=K, rng_seed=seed * 1000 + u)
         pure_lists[u] = [it["item_id"] for it in pure["items"]]
 
     future_clicks = (future[future["clicked"] == 1]
