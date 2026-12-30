@@ -75,6 +75,16 @@ class TestReproduction(unittest.TestCase):
             p.write_text('{"ndcg@10": 0.25}\n', encoding="utf-8")
             self.assertTrue(any("out of tolerance" in f for f in verify(root)))
 
+    def test_extra_file_outside_artifact_dir_ignored(self):
+        # 多余产物只管输出目录 data/processed：仓内别处多文件
+        # （如新文档）不该让复现校验误报。
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_root(tmp)
+            (root / "docs").mkdir()
+            (root / "docs/new.md").write_text("hi\n", encoding="utf-8")
+            (root / "notes.json").write_text("{}", encoding="utf-8")
+            self.assertEqual(verify(root), [])
+
     def test_verify_is_read_only(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = make_root(tmp)

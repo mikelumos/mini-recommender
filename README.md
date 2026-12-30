@@ -1,7 +1,14 @@
-# Mini Recommender（迷你推荐系统）
+# Mini Recommender（迷你推荐系统）v1.0.0
 
 一个从零搭起、可复现的推荐系统作品集项目：数据流水线 → 召回 → 排序 →
 离线评估 → 在线服务 → 冷启动 → 数据回流 → 监控回滚，每天推进一个可交付切片。
+v1.0.0 为作品集封版（冻结功能、呈现审计，见
+[docs/portfolio.md](docs/portfolio.md) 与 [CHANGELOG.md](CHANGELOG.md)；
+许可证 MIT，见 [LICENSE](LICENSE)）。
+
+**5 分钟导读**：先看下面的一条命令复现与带口径结果表，再看诚实边界，
+然后按 [docs/portfolio.md](docs/portfolio.md) 的导读路径走评估、回流、
+冷启动三处关键决策。
 
 > **数据声明**：本项目使用**合成数据**（synthetic，seed 固定，真规律由生成代码埋入）。
 > 所有指标只说明流水线/模型在这类结构下的行为，**不代表任何真实平台效果**。
@@ -13,7 +20,8 @@
 ```bash
 pip install -r requirements.txt   # 精确锁定 numpy==1.26.4 / pandas==2.1.4，Python 3.12.3
 python3 scripts/reproduce.py      # 全流水线 9 阶段 + 只读 verify，约 30 秒
-PYTHONPATH=src python3 -m unittest discover -s tests   # 93 个测试
+PYTHONPATH=src python3 -m unittest discover -s tests   # 99 个测试
+python3 scripts/audit_portfolio.py   # 呈现审计：链接/数字/版本/旧数残留
 ```
 
 复现分两档：**同环境精确复现**——`reproduction_manifest.json` 锁定
@@ -77,6 +85,7 @@ PSI = 两分布分箱占比差的对称度量（只报警不拦）。细节见�
 feature_cutoff 已设计）、小比例随机流量给 IPS 留无偏样本、
 滚动 holdout 替代已打开的 test。模型侧先上 GBDT 排序与双塔召回
 对照本基线，仍用同一套预注册验收线判定，不看结果挑口径。
+带触发条件的完整路线图见 [docs/portfolio.md](docs/portfolio.md)。
 
 ## 当前进度
 
@@ -91,7 +100,7 @@ feature_cutoff 已设计）、小比例随机流量给 IPS 留无偏样本、
 | 7. 数据回流与再训练 | ✅ 2026-12-27 |
 | 8. 监控与回滚 | ✅ 2026-12-28 |
 | 9. README 与复现说明 | ✅ 2026-12-29 |
-| 10. 作品集收尾 | ⏳ 下一步 |
+| 10. 作品集收尾 | ✅ 2026-12-30（v1.0.0 封版） |
 
 ## 切片 1：数据流水线（已完成）
 
@@ -342,7 +351,7 @@ gate: intercept=pass; v2=block_candidate（ECE好也抵不了NDCG跌）
 ## 目录
 
 ```
-src/mini_recommender/   核心代码（config 配置，data 数据流水线，recall 召回，ranking 排序，evaluation 评估，serving 在线服务，cold_start 冷启动，feedback 数据回流，monitoring 监控回滚）
+src/mini_recommender/   核心代码（config 配置，data 数据流水线，recall 召回，ranking 排序，evaluation 评估，serving 在线服务，cold_start 冷启动，feedback 数据回流，monitoring 监控回滚，reproduction 复现校验，audit 呈现审计）
 scripts/                可直接运行的入口脚本
 tests/                  标准库 unittest（本机无 pytest）
 data/processed/         产出（train/val/test、recall/ranked_candidates.csv + 各 summary.json）
@@ -363,3 +372,19 @@ verify 对比 `reproduction_manifest.json`（11 个产物 md5 精确档 +
 md5 幂等。核查中抓到并修复冷启动模拟未固定种子的真 bug
 （数字更正见上）。93 个单元测试全过（新增 7 个复现校验测试：
 篡改/缺失/多余/易变字段落盘都判失败、verify 只读）。
+
+## 切片 10：作品集收尾（已完成，v1.0.0 封版）
+
+冻结功能，只做呈现、审计与封版标识：
+[docs/portfolio.md](docs/portfolio.md) 给 5 分钟导读路径、
+ADR-lite 决策记录（每条带推翻条件）、失败复盘专节、
+带触发条件的真实数据路线图与面试三问；
+`scripts/audit_portfolio.py` 把呈现层一致性变成可运行检查
+（内部链接、README 头条数字与产物 JSON 对账、版本号
+README/CHANGELOG/包三处一致、测试数、旧数字残留、本地
+路径/密钥样式扫描，只读、失败非零退出）。
+审计抓到并修复冷启动/回流文档尾部两处过期数字残留。
+包版本对齐 1.0.0，新增 MIT 许可证与 CHANGELOG；
+99 个单元测试全过（新增 6 个：审计 5 个 + 多余产物
+只管输出目录 1 个）。验收：干净副本一条命令复现通过、
+无旧数字、导读路径可走、封版标识齐备后停，不再加功能。

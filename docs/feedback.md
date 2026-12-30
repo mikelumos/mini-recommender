@@ -118,11 +118,9 @@ decision=keep_old_bundle（不自动替换）
 逐请求随机、对照桶、join 去重/孤儿/窗口外/pending、探针
 隔离、point-in-time 泄漏拦截、ESS 双门槛、校准）。
 `run_feedback.py` 重跑 summary 与候选包 md5 不变。
-策略 v3 改了随机方式，切片 6 遮蔽模拟重跑数字小幅变化
-（new_user NDCG@10 0.3543 vs 切片 6 的 0.3542，结论不变），
-`cold_start_summary.json` 已更新为 v3 口径。
-
-下一步切片 8：监控与回滚——四层看板（数据/特征/模型/
-业务）、漂移检测、候选影子对比与一键回滚到旧包。
+策略 v3 改了随机方式；遮蔽模拟的现行数字以
+[cold_start.md](cold_start.md) 上表为准（切片 9 固定
+rng_seed 后更正，中间数字已作废）。
 候选 v2 已落盘 `model_bundle_candidate_v2.json`，
-只作影子对照材料，不自动晋升。
+只作影子对照材料，不自动晋升；其门禁判定见
+[monitoring.md](monitoring.md)（切片 8）。

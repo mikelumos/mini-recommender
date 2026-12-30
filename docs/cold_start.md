@@ -119,10 +119,10 @@ Thompson 可复现、分层抽样覆盖、特征问题不混冷启动、
 
 探索随机从每用户固定种子改逐请求 rng（seed 进日志），
 日志契约升 v3 并记 propensity 与 Thompson 后验。遮蔽模拟
-在 v3 下重跑：new_user NDCG@10=0.3543（切片 6 为 0.3542）、
-new_item 0.0168、warm_guardrail 成本 -0.0049，结论不变；
-`cold_start_summary.json` 已更新为 v3 口径。细节见
-[feedback.md](feedback.md)。
+的现行数字以本页上表为准（切片 9 固定 rng_seed 后更正：
+new_user 0.3580、new_item 0.0180、both_new 0.0000、
+warm_guardrail 成本 -0.0050）；v3 变更当时的中间数字已
+作废，不再引用。细节见 [feedback.md](feedback.md)。
 
 > 切片 9 复现核查发现：遮蔽模拟此前未给 Thompson 传固定种子，
 > 数字每次跑会飘（both_new 曾报 0.0337）。已固定 rng_seed 并按
