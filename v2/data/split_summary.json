@@ -1,0 +1,150 @@
+{
+  "cleaning": {
+    "dropped": {},
+    "kept_rows": 100836,
+    "movies_no_genres_listed": 34,
+    "movies_title_without_year": 13,
+    "movies_total": 9742,
+    "raw_rows": 100836
+  },
+  "positive_rating_threshold": 4.0,
+  "primary_split": "per-user chronological 70/15/15 (sort by timestamp, movieId)",
+  "secondary_global_time_split": {
+    "cutoffs_utc": [
+      "2013-08-18T10:49:29+00:00",
+      "2016-11-19T08:04:22+00:00"
+    ],
+    "purpose": "cold-start natural segments only (slice 6); future segments are mostly new users",
+    "segment_overlap_vs_train": {
+      "test": {
+        "movies_not_in_train": 1998,
+        "movies_total": 5233,
+        "positive_movies_not_in_train": 941,
+        "positive_movies_total": 2473,
+        "users_not_in_train": 87,
+        "users_total": 96
+      },
+      "val": {
+        "movies_not_in_train": 1131,
+        "movies_total": 3598,
+        "positive_movies_not_in_train": 590,
+        "positive_movies_total": 2281,
+        "users_not_in_train": 91,
+        "users_total": 106
+      }
+    },
+    "segments": {
+      "test": {
+        "eval_users_with_positive": 96,
+        "movies": 5233,
+        "positive_frac": 0.4232,
+        "positive_rows_rating_ge_4": 6402,
+        "positives_per_eval_user_median": 30.0,
+        "rows": 15126,
+        "time_range_utc": [
+          "2016-11-19T08:04:22+00:00",
+          "2018-09-24T14:27:30+00:00"
+        ],
+        "users": 96
+      },
+      "train": {
+        "eval_users_with_positive": 452,
+        "movies": 7056,
+        "positive_frac": 0.4868,
+        "positive_rows_rating_ge_4": 34362,
+        "positives_per_eval_user_median": 39.0,
+        "rows": 70585,
+        "time_range_utc": [
+          "1996-03-29T18:36:55+00:00",
+          "2013-08-18T10:48:44+00:00"
+        ],
+        "users": 453
+      },
+      "val": {
+        "eval_users_with_positive": 106,
+        "movies": 3598,
+        "positive_frac": 0.5168,
+        "positive_rows_rating_ge_4": 7816,
+        "positives_per_eval_user_median": 41.0,
+        "rows": 15125,
+        "time_range_utc": [
+          "2013-08-18T10:49:29+00:00",
+          "2016-11-19T08:04:20+00:00"
+        ],
+        "users": 106
+      }
+    }
+  },
+  "segment_csv_md5": {
+    "test": "cf8b126e1264d60a21a8b49b1d556b30",
+    "train": "66a843189c75c63a1d39adbede0a7a40",
+    "val": "0ba0baa6a1e91ebaa5395e8300f5fa60"
+  },
+  "segment_overlap_vs_train": {
+    "test": {
+      "movies_not_in_train": 1341,
+      "movies_total": 5556,
+      "positive_movies_not_in_train": 544,
+      "positive_movies_total": 3210,
+      "users_not_in_train": 0,
+      "users_total": 610
+    },
+    "val": {
+      "movies_not_in_train": 1076,
+      "movies_total": 5129,
+      "positive_movies_not_in_train": 408,
+      "positive_movies_total": 2877,
+      "users_not_in_train": 0,
+      "users_total": 610
+    }
+  },
+  "segments": {
+    "test": {
+      "eval_users_with_positive": 586,
+      "movies": 5556,
+      "positive_frac": 0.4706,
+      "positive_rows_rating_ge_4": 7258,
+      "positives_per_eval_user_median": 6.0,
+      "rows": 15422,
+      "time_range_utc": [
+        "1996-03-29T18:36:56+00:00",
+        "2018-09-24T14:27:30+00:00"
+      ],
+      "users": 610
+    },
+    "train": {
+      "eval_users_with_positive": 607,
+      "movies": 7525,
+      "positive_frac": 0.49,
+      "positive_rows_rating_ge_4": 34450,
+      "positives_per_eval_user_median": 28,
+      "rows": 70312,
+      "time_range_utc": [
+        "1996-03-29T18:36:55+00:00",
+        "2018-09-17T04:23:19+00:00"
+      ],
+      "users": 610
+    },
+    "val": {
+      "eval_users_with_positive": 584,
+      "movies": 5129,
+      "positive_frac": 0.455,
+      "positive_rows_rating_ge_4": 6872,
+      "positives_per_eval_user_median": 6.0,
+      "rows": 15102,
+      "time_range_utc": [
+        "1996-03-29T18:36:56+00:00",
+        "2018-09-17T04:26:15+00:00"
+      ],
+      "users": 610
+    }
+  },
+  "slice": "v2-2 cleaning and time split",
+  "user_activity_span_days": {
+    "median": 0.0543,
+    "users_span_gt_365days": 86,
+    "users_span_lt_1day": 362,
+    "users_span_lt_30days": 447,
+    "users_total": 610
+  }
+}

@@ -7,3 +7,6 @@ data/processed/*.csv
 # v2 真实数据原始文件不进仓（只记来源与校验和，见 docs/v2-dataset.md）
 v2/data/*.zip
 v2/data/ml-latest-small/
+# v2 切分产物由 v2/scripts/prepare_split.py 可复现生成，大 CSV 不进仓，
+# 只保留 split_summary.json（含各段 md5）作验收记录
+v2/data/processed/*.csv
