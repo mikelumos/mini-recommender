@@ -1,0 +1,88 @@
+{
+  "counts": {
+    "links": 9742,
+    "movies": 9742,
+    "rated_movies": 9724,
+    "ratings": 100836,
+    "tags": 3683,
+    "users": 610
+  },
+  "counts_match_official_readme": true,
+  "dataset": "MovieLens ml-latest-small (development dataset, generated 2018-09-26)",
+  "density": 0.016968,
+  "expected_from_official_readme": {
+    "movies": 9742,
+    "ratings": 100836,
+    "tags": 3683,
+    "users": 610
+  },
+  "fields": {
+    "links.csv": [
+      "movieId",
+      "imdbId",
+      "tmdbId"
+    ],
+    "movies.csv": [
+      "movieId",
+      "title",
+      "genres"
+    ],
+    "ratings.csv": [
+      "userId",
+      "movieId",
+      "rating",
+      "timestamp"
+    ],
+    "tags.csv": [
+      "userId",
+      "movieId",
+      "tag",
+      "timestamp"
+    ]
+  },
+  "missing_values": {
+    "links.csv": 8,
+    "movies.csv": 0,
+    "ratings.csv": 0,
+    "tags.csv": 0
+  },
+  "movies_with_zero_ratings": 18,
+  "rating_max": 5.0,
+  "rating_mean": 3.5016,
+  "rating_min": 0.5,
+  "ratings_per_movie_median": 3.0,
+  "ratings_per_user": {
+    "max": 2698,
+    "median": 70.5,
+    "min": 20
+  },
+  "source_url": "https://files.grouplens.org/datasets/movielens/ml-latest-small.zip",
+  "time_range_utc": [
+    "1996-03-29T18:36:55+00:00",
+    "2018-09-24T14:27:30+00:00"
+  ],
+  "top_genres": [
+    [
+      "Drama",
+      4361
+    ],
+    [
+      "Comedy",
+      3756
+    ],
+    [
+      "Thriller",
+      1894
+    ],
+    [
+      "Action",
+      1828
+    ],
+    [
+      "Romance",
+      1596
+    ]
+  ],
+  "zip_bytes": 978202,
+  "zip_sha256": "696d65a3dfceac7c45750ad32df2c259311949efec81f0f144fdfb91ebc9e436"
+}
