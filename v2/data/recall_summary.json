@@ -1,0 +1,155 @@
+{
+  "bucket_truncation_buckets": [
+    {
+      "bucket": 0,
+      "cutoff_utc": "1999-12-23T16:41:27+00:00",
+      "eval_users": 143,
+      "kept_frac": 0.1245,
+      "train_positives_kept": 4290,
+      "users": 153
+    },
+    {
+      "bucket": 1,
+      "cutoff_utc": "2006-10-22T23:28:33+00:00",
+      "eval_users": 146,
+      "kept_frac": 0.4731,
+      "train_positives_kept": 16300,
+      "users": 153
+    },
+    {
+      "bucket": 2,
+      "cutoff_utc": "2014-02-27T22:59:42+00:00",
+      "eval_users": 148,
+      "kept_frac": 0.7333,
+      "train_positives_kept": 25262,
+      "users": 152
+    },
+    {
+      "bucket": 3,
+      "cutoff_utc": "2018-09-17T04:23:19+00:00",
+      "eval_users": 147,
+      "kept_frac": 1.0,
+      "train_positives_kept": 34450,
+      "users": 152
+    }
+  ],
+  "candidate_pool": {
+    "avg_per_user": 95.87,
+    "coverage_of_all_movies": 0.1882,
+    "csv_in_repo": false,
+    "csv_md5": "43ccedd13fe6d51afc2e87131c8af80b",
+    "max_per_user": 150,
+    "min_per_user": 50,
+    "pool_recall_val_macro": 0.3955,
+    "pool_recall_val_micro": 0.2944,
+    "rows": 58482
+  },
+  "counts": {
+    "all_movies": 9742,
+    "candidate_universe_movies": 7525,
+    "train_positives": 34450,
+    "users": 610,
+    "users_without_train_positive": 3,
+    "val_eval_users": 584,
+    "val_positives": 6872
+  },
+  "hyperparameter_scan_val_recall@50": {
+    "als_reg": {
+      "0.1": 0.3157,
+      "1.0": 0.3145,
+      "10.0": 0.3165,
+      "100.0": 0.2453,
+      "50.0": 0.3085,
+      "500.0": 0.1946
+    },
+    "itemcf_shrink": {
+      "0.0": 0.2857,
+      "10.0": 0.2682,
+      "20.0": 0.2676,
+      "40.0": 0.2626,
+      "5.0": 0.2727,
+      "80.0": 0.2541
+    },
+    "selected": {
+      "als_reg": 10.0,
+      "itemcf_shrink": 0.0
+    }
+  },
+  "protocol": {
+    "als_construction": "p=1 iff train rating>=4; low ratings = unobserved (p=0); c=1+5*p; dim=16; iters=15; seed=20270101",
+    "candidate_universe": "movies appearing in train segment",
+    "candidates_exclude": "all train-rated movies of the user",
+    "relevant": "val rating>=4; denominator keeps train-unseen movies",
+    "selection": "val Recall@50 macro over pre-registered grids; test untouched",
+    "sensitivity": "popularity exact per-user time truncation; itemcf/als bucket (train-end quartiles, cutoff=bucket max) and global (cutoff=median train-end) truncation, main hyperparams reused",
+    "split": "per-user chronological 70/15/15 (slice 2); estimand: predict a user's later preference given own history, not calendar-time launch effect"
+  },
+  "recall_ceiling": {
+    "macro": 0.9674,
+    "micro": 0.9383,
+    "note": "train 未见电影的 val 正例对纯 ID 召回结构性不可达；test 段同类数字 580/7258（切片2审计，本切片不读 test）",
+    "total_positive_events": 6872,
+    "unseen_positive_events": 424
+  },
+  "routes": {
+    "als": {
+      "coverage@50_of_all_movies": 0.1103,
+      "coverage@50_of_train_universe": 0.1429,
+      "recall@10": 0.1164,
+      "recall@20": 0.1824,
+      "recall@50": 0.3165,
+      "recall@50_micro": 0.2145,
+      "recall@50_seen_conditional": 0.3223,
+      "seen_conditional_users": 581
+    },
+    "itemcf": {
+      "coverage@50_of_all_movies": 0.1557,
+      "coverage@50_of_train_universe": 0.2016,
+      "recall@10": 0.106,
+      "recall@20": 0.1774,
+      "recall@50": 0.2857,
+      "recall@50_micro": 0.1899,
+      "recall@50_seen_conditional": 0.2899,
+      "seen_conditional_users": 581
+    },
+    "popularity": {
+      "coverage@50_of_all_movies": 0.026,
+      "coverage@50_of_train_universe": 0.0336,
+      "recall@10": 0.072,
+      "recall@20": 0.1141,
+      "recall@50": 0.189,
+      "recall@50_micro": 0.1462,
+      "recall@50_seen_conditional": 0.192,
+      "seen_conditional_users": 581
+    }
+  },
+  "sensitivity": {
+    "als_bucket_truncation": {
+      "eval_users": 584,
+      "recall@50": 0.3098
+    },
+    "global_truncation": {
+      "als_recall@50": 0.1897,
+      "cutoff_utc": "2006-10-13T20:09:12+00:00",
+      "itemcf_recall@50": 0.163,
+      "kept_frac": 0.4675,
+      "train_positives_kept": 16105
+    },
+    "itemcf_bucket_truncation": {
+      "eval_users": 584,
+      "recall@50": 0.2818
+    },
+    "popularity_exact_per_user_truncation": {
+      "coverage@50_of_all_movies": 0.0425,
+      "coverage@50_of_train_universe": 0.055,
+      "recall@10": 0.0698,
+      "recall@20": 0.115,
+      "recall@50": 0.1948,
+      "recall@50_micro": 0.1283,
+      "recall@50_seen_conditional": 0.1975,
+      "seen_conditional_users": 581
+    }
+  },
+  "slice": "v2-3 recall on real data (MovieLens ml-latest-small)",
+  "synthetic": false
+}
