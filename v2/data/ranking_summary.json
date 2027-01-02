@@ -1,0 +1,159 @@
+{
+  "comparisons_paired_bootstrap": {
+    "lr_full_minus_als_only": {
+      "ci95": [
+        -0.0419,
+        -0.0211
+      ],
+      "mean_diff": -0.0314,
+      "meaningful_by_threshold": true
+    },
+    "lr_full_minus_lr_no_category": {
+      "ci95": [
+        -0.038,
+        -0.0185
+      ],
+      "mean_diff": -0.028,
+      "meaningful_by_threshold": true
+    },
+    "lr_full_minus_popularity": {
+      "ci95": [
+        -0.0008,
+        0.0231
+      ],
+      "mean_diff": 0.0111,
+      "meaningful_by_threshold": false
+    },
+    "lr_full_minus_rrf": {
+      "ci95": [
+        -0.037,
+        -0.0152
+      ],
+      "mean_diff": -0.026,
+      "meaningful_by_threshold": true
+    }
+  },
+  "counts": {
+    "inner_history_rows": 56023,
+    "inner_label_pos_rate": 0.4533,
+    "inner_label_rows": 14289,
+    "pool_rows": 58482,
+    "val_eval_users": 584,
+    "val_positives": 6872,
+    "val_unseen_new_movie_events": 424
+  },
+  "feature_names": [
+    "als_score",
+    "itemcf_score_log1p",
+    "item_pop_log1p",
+    "item_mean_rating",
+    "genre_affinity",
+    "user_pos_rate",
+    "user_mean_rating",
+    "item_rating_count_log1p"
+  ],
+  "lr_full_inner_train_auc": 0.7751,
+  "lr_weights_standardized": {
+    "lr_full": {
+      "als_score": 0.2677,
+      "bias": -0.2415,
+      "genre_affinity": 0.6546,
+      "item_mean_rating": 0.2823,
+      "item_pop_log1p": 0.8709,
+      "item_rating_count_log1p": -0.6784,
+      "itemcf_score_log1p": -0.0836,
+      "user_mean_rating": -0.1028,
+      "user_pos_rate": 0.2827
+    },
+    "lr_no_category": {
+      "als_score": 0.2854,
+      "bias": -0.239,
+      "item_mean_rating": 0.3028,
+      "item_pop_log1p": 0.8733,
+      "item_rating_count_log1p": -0.7078,
+      "itemcf_score_log1p": -0.0862,
+      "user_mean_rating": -0.1075,
+      "user_pos_rate": 0.8782
+    },
+    "lr_no_personalized": {
+      "bias": -0.2465,
+      "item_mean_rating": 0.2865,
+      "item_pop_log1p": 1.07,
+      "item_rating_count_log1p": -0.7877,
+      "user_mean_rating": -0.0842,
+      "user_pos_rate": 0.8756
+    }
+  },
+  "new_movie_segment": {
+    "events": 424,
+    "ndcg_contribution": 0.0,
+    "note": "pool only contains train-universe movies; new-movie positives are structurally unreachable in this slice"
+  },
+  "pool_ndcg@10_ceiling_macro": 0.5666,
+  "protocol": {
+    "candidate_pool": "slice-3 union pool, excludes all train-rated movies (asserted row by row)",
+    "features": "training features from pre-inner-cutoff history only; pool features from full train, same definitions",
+    "hyperparams_fixed_not_val_selected": {
+      "als_reg": 10.0,
+      "itemcf_shrink": 0.0,
+      "lr": "hand-written NumPy IRLS, L2 lambda=1.0 (sum loss)",
+      "note": "als/itemcf values from slice-3 val selection",
+      "rrf_k": 60
+    },
+    "metric": "NDCG@10 macro over 584 val users, denominator keeps all 6872 val positives incl. 424 train-unseen new-movie events; pool ceiling and new-movie segment reported",
+    "protocol_source": "adopted by cocoo after mutual review with 晚风's Muse 2027-01-01/02, not 小A's stated choice",
+    "test": "untouched, reserved for slice 5",
+    "threshold": "|diff|>=0.005 and paired bootstrap 95% CI excludes 0 => meaningful difference",
+    "training_labels": "train inner per-user chronological 80/20; labels=last 20% rated, pos rating>=4, neg rating<4 (explicit low rating, not exposure negative); val positives never trained on",
+    "variants_max_6": [
+      "popularity",
+      "rrf",
+      "als_only",
+      "lr_full",
+      "lr_no_category",
+      "lr_no_personalized"
+    ]
+  },
+  "ranked_candidates_csv_in_repo": false,
+  "ranked_candidates_csv_md5": "c833ed730a0a2af6e1e2fefb8c56713f",
+  "results_val": {
+    "als_only": {
+      "ndcg@10": 0.1221,
+      "ndcg@10_seen_conditional": 0.1231,
+      "recall@10": 0.1164,
+      "seen_conditional_users": 581
+    },
+    "lr_full": {
+      "ndcg@10": 0.0907,
+      "ndcg@10_seen_conditional": 0.0913,
+      "recall@10": 0.0757,
+      "seen_conditional_users": 581
+    },
+    "lr_no_category": {
+      "ndcg@10": 0.1187,
+      "ndcg@10_seen_conditional": 0.1194,
+      "recall@10": 0.1029,
+      "seen_conditional_users": 581
+    },
+    "lr_no_personalized": {
+      "ndcg@10": 0.0726,
+      "ndcg@10_seen_conditional": 0.0731,
+      "recall@10": 0.0676,
+      "seen_conditional_users": 581
+    },
+    "popularity": {
+      "ndcg@10": 0.0796,
+      "ndcg@10_seen_conditional": 0.0801,
+      "recall@10": 0.072,
+      "seen_conditional_users": 581
+    },
+    "rrf": {
+      "ndcg@10": 0.1166,
+      "ndcg@10_seen_conditional": 0.1175,
+      "recall@10": 0.1019,
+      "seen_conditional_users": 581
+    }
+  },
+  "slice": "v2-4 ranking rerun on real data (MovieLens ml-latest-small)",
+  "synthetic": false
+}
